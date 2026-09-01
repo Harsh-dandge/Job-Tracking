@@ -4,185 +4,190 @@ interface StatusFlowChartProps {
   applications: Application[]
 }
 
-export function StatusFlowChart({ applications }: StatusFlowChartProps) {
-  const applied = applications.filter((a) => a.status === 'applied').length
-  const interview = applications.filter((a) => a.status === 'interview').length
-  const offered = applications.filter((a) => a.status === 'offered').length
-  const rejected = applications.filter((a) => a.status === 'rejected').length
+interface Node {
+  key: string
+  label: string
+  count: number
+  color: string
+  bg: string
+  ring: string
+}
 
-  const total = applications.length
-  const appliedPercent = total > 0 ? (applied / total) * 100 : 0
-  const interviewPercent = total > 0 ? (interview / total) * 100 : 0
-  const offeredPercent = total > 0 ? (offered / total) * 100 : 0
-  const rejectedPercent = total > 0 ? (rejected / total) * 100 : 0
+const NODES: { key: string; label: string; color: string; bg: string; ring: string }[] = [
+  {
+    key: 'applied',
+    label: 'Applied',
+    color: 'text-blue-700',
+    bg: 'bg-blue-50',
+    ring: 'ring-blue-200',
+  },
+  {
+    key: 'interview',
+    label: 'Interview',
+    color: 'text-amber-800',
+    bg: 'bg-amber-50',
+    ring: 'ring-amber-200',
+  },
+  {
+    key: 'offered',
+    label: 'Offered',
+    color: 'text-emerald-700',
+    bg: 'bg-emerald-50',
+    ring: 'ring-emerald-200',
+  },
+  {
+    key: 'rejected',
+    label: 'Rejected',
+    color: 'text-rose-700',
+    bg: 'bg-rose-50',
+    ring: 'ring-rose-200',
+  },
+  {
+    key: 'withdrawn',
+    label: 'Withdrawn',
+    color: 'text-zinc-600',
+    bg: 'bg-zinc-100',
+    ring: 'ring-zinc-200',
+  },
+]
+
+export function StatusFlowChart({ applications }: StatusFlowChartProps) {
+  const counts = applications.reduce<Record<string, number>>((acc, app) => {
+    acc[app.status] = (acc[app.status] ?? 0) + 1
+    return acc
+  }, {})
+
+  const total = applications.length || 1
+
+  const nodes: Node[] = NODES.map((node) => ({
+    ...node,
+    count: counts[node.key] ?? 0,
+  }))
+
+  const maxCount = Math.max(...nodes.map((n) => n.count), 1)
+
+  const successRate = ((counts.offered ?? 0) / total) * 100
+  const interviewRate = ((counts.interview ?? 0) / total) * 100
+  const conversionRate = counts.interview
+    ? ((counts.offered ?? 0) / counts.interview) * 100
+    : 0
+  const rejectionRate = ((counts.rejected ?? 0) / total) * 100
 
   return (
-    <div className="rounded-[12px] border border-zinc-200 bg-white p-6">
-      <h3 className="mb-6 text-base font-medium text-zinc-900">Application Flow</h3>
-
-      <div className="space-y-6">
-        {/* Flow diagram */}
-        <div className="flex items-end gap-3 overflow-x-auto pb-2">
-          {/* Applied */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-32 w-20 rounded-lg border-2 border-blue-300 bg-blue-50 p-3 text-center flex flex-col justify-center">
-              <p className="text-2xl font-bold text-blue-600">{applied}</p>
-              <p className="text-xs text-blue-600 font-medium">Applied</p>
-            </div>
-            <p className="text-xs text-zinc-600 font-medium">{appliedPercent.toFixed(0)}%</p>
-          </div>
-
-          <div className="pb-16">
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 40 40"
-              className="text-blue-300"
-            >
-              <path
-                d="M 8 20 Q 20 15, 32 20"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                markerEnd="url(#arrowhead)"
-              />
-              <defs>
-                <marker
-                  id="arrowhead"
-                  markerWidth="10"
-                  markerHeight="10"
-                  refX="9"
-                  refY="3"
-                  orient="auto"
-                >
-                  <polygon
-                    points="0 0, 10 3, 0 6"
-                    fill="currentColor"
-                  />
-                </marker>
-              </defs>
-            </svg>
-          </div>
-
-          {/* Interview */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-32 w-20 rounded-lg border-2 border-purple-300 bg-purple-50 p-3 text-center flex flex-col justify-center">
-              <p className="text-2xl font-bold text-purple-600">{interview}</p>
-              <p className="text-xs text-purple-600 font-medium">Interview</p>
-            </div>
-            <p className="text-xs text-zinc-600 font-medium">{interviewPercent.toFixed(0)}%</p>
-          </div>
-
-          <div className="pb-16 flex gap-1">
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 40 40"
-              className="text-green-300"
-            >
-              <path
-                d="M 8 20 Q 20 15, 32 20"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                markerEnd="url(#arrowhead-accept)"
-              />
-              <defs>
-                <marker
-                  id="arrowhead-accept"
-                  markerWidth="10"
-                  markerHeight="10"
-                  refX="9"
-                  refY="3"
-                  orient="auto"
-                >
-                  <polygon
-                    points="0 0, 10 3, 0 6"
-                    fill="currentColor"
-                  />
-                </marker>
-              </defs>
-            </svg>
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 40 40"
-              className="text-red-300"
-            >
-              <path
-                d="M 8 20 Q 20 25, 32 20"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                markerEnd="url(#arrowhead-reject)"
-              />
-              <defs>
-                <marker
-                  id="arrowhead-reject"
-                  markerWidth="10"
-                  markerHeight="10"
-                  refX="9"
-                  refY="3"
-                  orient="auto"
-                >
-                  <polygon
-                    points="0 0, 10 3, 0 6"
-                    fill="currentColor"
-                  />
-                </marker>
-              </defs>
-            </svg>
-          </div>
-
-          {/* Outcome */}
-          <div className="flex gap-3">
-            {/* Offered */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-32 w-20 rounded-lg border-2 border-green-300 bg-green-50 p-3 text-center flex flex-col justify-center">
-                <p className="text-2xl font-bold text-green-600">{offered}</p>
-                <p className="text-xs text-green-600 font-medium">Offered</p>
-              </div>
-              <p className="text-xs text-zinc-600 font-medium">{offeredPercent.toFixed(0)}%</p>
-            </div>
-
-            {/* Rejected */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-32 w-20 rounded-lg border-2 border-red-300 bg-red-50 p-3 text-center flex flex-col justify-center">
-                <p className="text-2xl font-bold text-red-600">{rejected}</p>
-                <p className="text-xs text-red-600 font-medium">Rejected</p>
-              </div>
-              <p className="text-xs text-zinc-600 font-medium">{rejectedPercent.toFixed(0)}%</p>
-            </div>
-          </div>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Pipeline funnel
+          </p>
+          <h3 className="mt-1 text-lg font-medium text-zinc-900">
+            Application flow
+          </h3>
         </div>
-
-        {/* Summary stats */}
-        <div className="border-t border-zinc-200 pt-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <p className="text-xs text-zinc-600">Success rate</p>
-              <p className="mt-1 text-lg font-bold text-green-600">
-                {total > 0 ? ((offered / total) * 100).toFixed(1) : 0}%
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-600">Interview rate</p>
-              <p className="mt-1 text-lg font-bold text-purple-600">
-                {total > 0 ? ((interview / total) * 100).toFixed(1) : 0}%
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-600">Conversion rate</p>
-              <p className="mt-1 text-lg font-bold text-blue-600">
-                {interview > 0
-                  ? ((offered / interview) * 100).toFixed(1)
-                  : 0}
-                %
-              </p>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+          <span className="size-1.5 rounded-full bg-blue-500 animate-pulse-soft" />
+          Live funnel
         </div>
       </div>
+
+      <div className="grid gap-5 md:grid-cols-5">
+        {nodes.map((node, index) => {
+          const pct = ((node.count / total) * 100).toFixed(0)
+          const heightPct = Math.max((node.count / maxCount) * 100, node.count > 0 ? 18 : 6)
+          return (
+            <div key={node.key} className="flex flex-col items-center">
+              <div className="flex h-44 w-full items-end justify-center">
+                <div
+                  className={`relative w-full max-w-[110px] overflow-hidden rounded-xl ${node.bg} px-3 py-3 ring-1 ring-inset ${node.ring} transition-all duration-700 ease-out`}
+                  style={{ height: `${heightPct}%`, minHeight: 60 }}
+                  title={`${node.label}: ${node.count}`}
+                >
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-b from-white/80 to-transparent" />
+                  <div className="flex h-full flex-col items-center justify-center text-center">
+                    <p className={`text-2xl font-semibold ${node.color}`}>
+                      {node.count}
+                    </p>
+                    <p className={`text-[11px] font-medium ${node.color}`}>
+                      {node.label}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
+                <span>{pct}%</span>
+                {index < nodes.length - 1 && (
+                  <svg
+                    width="14"
+                    height="10"
+                    viewBox="0 0 14 10"
+                    fill="none"
+                    className="text-zinc-300"
+                    aria-hidden
+                  >
+                    <path
+                      d="M1 5h12m0 0L9 1m4 4-4 4"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="mt-6 grid gap-3 border-t border-zinc-100 pt-5 sm:grid-cols-4">
+        <Metric
+          label="Success rate"
+          value={`${successRate.toFixed(1)}%`}
+          tone="emerald"
+        />
+        <Metric
+          label="Interview rate"
+          value={`${interviewRate.toFixed(1)}%`}
+          tone="amber"
+        />
+        <Metric
+          label="Conversion rate"
+          value={`${conversionRate.toFixed(1)}%`}
+          tone="blue"
+          hint="Offer / Interview"
+        />
+        <Metric
+          label="Rejection rate"
+          value={`${rejectionRate.toFixed(1)}%`}
+          tone="rose"
+        />
+      </div>
+    </div>
+  )
+}
+
+function Metric({
+  label,
+  value,
+  tone,
+  hint,
+}: {
+  label: string
+  value: string
+  tone: 'emerald' | 'amber' | 'blue' | 'rose'
+  hint?: string
+}) {
+  const tones: Record<typeof tone, string> = {
+    emerald: 'text-emerald-700',
+    amber: 'text-amber-700',
+    blue: 'text-blue-700',
+    rose: 'text-rose-700',
+  }
+  return (
+    <div className="rounded-xl bg-zinc-50/80 p-3">
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className={`mt-1 text-lg font-semibold ${tones[tone]}`}>{value}</p>
+      {hint && <p className="mt-0.5 text-[10px] text-zinc-400">{hint}</p>}
     </div>
   )
 }

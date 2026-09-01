@@ -1,6 +1,6 @@
-import { Download, Search, LogOut } from 'lucide-react'
-import { useMemo, useState, useEffect } from 'react'
-import { FirebaseApplicationsProvider, useApplications } from './lib/useFirebaseApplications'
+import { Download, Search } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ApplicationsProvider, useApplications } from './lib/useApplications'
 import { applicationsToCsv, downloadCsv } from './lib/storage'
 import { ApplicationForm, type ApplicationFormValues } from './components/ApplicationForm'
 import { ApplicationsTable } from './components/ApplicationsTable'
@@ -8,11 +8,8 @@ import { ApplicationDetailModal } from './components/ApplicationDetailModal'
 import { CSVTransfer } from './components/CSVTransfer'
 import { Dashboard } from './components/Dashboard'
 import { Sidebar } from './components/Sidebar'
-import { LoginForm } from './components/LoginForm'
-import { authService } from './lib/authService'
 import type { Application, ApplicationStatus, View, StatusHistoryEntry, InterviewNoteEntry, NextActionEntry } from './types'
 import { STATUS_OPTIONS } from './types'
-import type { User } from 'firebase/auth'
 
 function AppShell() {
   const {
@@ -108,6 +105,14 @@ function AppShell() {
     add: editing ? 'Edit application' : 'Add application',
   }
 
+  const subtitles: Record<View, string> = {
+    dashboard: 'Overview of your job search momentum',
+    applications: 'Search, filter and manage every application',
+    add: editing
+      ? `Update ${editing.company} · ${editing.jobTitle}`
+      : 'Capture a new application to your pipeline',
+  }
+
   return (
     <div className="flex min-h-screen bg-zinc-100">
       <Sidebar
@@ -118,22 +123,26 @@ function AppShell() {
         }}
       />
       <main className="min-w-0 flex-1 p-6 md:p-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-medium text-zinc-900">{titles[view]}</h1>
-          <button
-            onClick={() => authService.logout()}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100 transition"
-          >
-            <LogOut size={16} />
-            Logout
-          </button>
-        </div>
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+              {titles[view]}
+            </h1>
+            <p className="mt-1 text-sm text-zinc-500">{subtitles[view]}</p>
+          </div>
+          {view !== 'add' && (
+            <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-600 shadow-sm">
+              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
+              {applications.length} applications tracked
+            </div>
+          )}
+        </header>
 
         {view === 'dashboard' && <Dashboard onNavigate={navigate} />}
 
         {view === 'applications' && (
           <div className="space-y-4">
-            <div className="rounded-[12px] border border-zinc-200 bg-white p-4">
+            <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="relative min-w-[220px] flex-1">
@@ -146,7 +155,7 @@ function AppShell() {
                       placeholder="Search company or job title"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      className="w-full rounded-lg border border-zinc-200 bg-white py-2 pr-3 pl-9 text-sm text-zinc-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-200 bg-white py-2 pr-3 pl-9 text-sm text-zinc-900 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
                     />
                   </label>
                   <select
@@ -155,7 +164,7 @@ function AppShell() {
                     onChange={(event) =>
                       setStatusFilter(event.target.value as ApplicationStatus | 'all')
                     }
-                    className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                    className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
                   >
                     <option value="all">All statuses</option>
                     {STATUS_OPTIONS.map((option) => (
@@ -164,6 +173,18 @@ function AppShell() {
                       </option>
                     ))}
                   </select>
+                  {(query.trim().length > 0 || statusFilter !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('')
+                        setStatusFilter('all')
+                      }}
+                      className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
+                    >
+                      Clear filters
+                    </button>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -173,7 +194,7 @@ function AppShell() {
                       applicationsToCsv(applications),
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                 >
                   <Download size={16} strokeWidth={1.75} />
                   Export CSV
@@ -204,10 +225,17 @@ function AppShell() {
             </div>
 
             {filtered.length === 0 ? (
-              <div className="rounded-[12px] border border-zinc-200 bg-white px-6 py-12 text-center text-sm text-zinc-500">
-                {applications.length === 0
-                  ? 'No applications yet.'
-                  : 'No applications match your search.'}
+              <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-14 text-center text-sm text-zinc-500 animate-fade-up">
+                <p className="font-medium text-zinc-700">
+                  {applications.length === 0
+                    ? 'No applications yet.'
+                    : 'No applications match your search.'}
+                </p>
+                {applications.length === 0 && (
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Add your first one to start tracking your pipeline.
+                  </p>
+                )}
               </div>
             ) : (
               <ApplicationsTable
@@ -272,36 +300,9 @@ function AppShell() {
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const unsubscribe = authService.onAuthChange((currentUser) => {
-      setUser(currentUser)
-      setLoading(false)
-    })
-
-    return unsubscribe
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!user) {
-    return <LoginForm />
-  }
-
   return (
-    <FirebaseApplicationsProvider>
+    <ApplicationsProvider>
       <AppShell />
-    </FirebaseApplicationsProvider>
+    </ApplicationsProvider>
   )
 }

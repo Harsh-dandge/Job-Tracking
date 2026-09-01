@@ -5,8 +5,8 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
+  Cell,
 } from 'recharts'
 import type { Application } from '../types'
 
@@ -14,10 +14,15 @@ interface ResumePerformanceChartProps {
   applications: Application[]
 }
 
+function rateColor(rate: number): string {
+  if (rate >= 30) return '#10b981'
+  if (rate >= 15) return '#f59e0b'
+  return '#6366f1'
+}
+
 export function ResumePerformanceChart({
   applications,
 }: ResumePerformanceChartProps) {
-  // Group by resume tag and calculate stats
   const resumeStats = new Map<
     string,
     {
@@ -31,7 +36,7 @@ export function ResumePerformanceChart({
   >()
 
   applications.forEach((app) => {
-    const existing = resumeStats.get(app.resumeTag) || {
+    const existing = resumeStats.get(app.resumeTag) ?? {
       tag: app.resumeTag,
       used: 0,
       interviews: 0,
@@ -40,9 +45,9 @@ export function ResumePerformanceChart({
       offerRate: 0,
     }
 
-    existing.used++
-    if (app.status === 'interview') existing.interviews++
-    if (app.status === 'offered') existing.offers++
+    existing.used += 1
+    if (app.status === 'interview') existing.interviews += 1
+    if (app.status === 'offered') existing.offers += 1
 
     existing.interviewRate = (existing.interviews / existing.used) * 100
     existing.offerRate = (existing.offers / existing.used) * 100
@@ -54,84 +59,155 @@ export function ResumePerformanceChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-[12px] border border-zinc-200 bg-white p-6">
-        <h3 className="mb-4 text-base font-medium text-zinc-900">
+      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6">
+        <h3 className="text-base font-medium text-zinc-900">
           Resume performance
         </h3>
-        <p className="text-sm text-zinc-500">No data yet</p>
+        <p className="mt-2 text-sm text-zinc-500">No data yet</p>
       </div>
     )
   }
 
-  return (
-    <div className="rounded-[12px] border border-zinc-200 bg-white p-6">
-      <h3 className="mb-4 text-base font-medium text-zinc-900">
-        Resume performance
-      </h3>
+  const radialData = data.slice(0, 6).map((stat) => ({
+    tag: stat.tag,
+    interviewRate: Math.round(stat.interviewRate),
+    fill: rateColor(stat.interviewRate),
+  }))
 
-      <div className="space-y-6">
-        {/* Resume stats cards */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.map((stat, idx) => (
+  return (
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Resume A/B testing
+          </p>
+          <h3 className="mt-1 text-base font-medium text-zinc-900">
+            Resume performance
+          </h3>
+        </div>
+        <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
+          Which resume wins?
+        </span>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+        <div className="space-y-3">
+          {data.map((stat) => (
             <div
-              key={idx}
-              className="rounded-lg border border-zinc-200 bg-zinc-50 p-4"
+              key={stat.tag}
+              className="group rounded-xl border border-zinc-100 bg-gradient-to-br from-white to-zinc-50/40 p-4 transition-all duration-300 hover:border-zinc-200 hover:shadow-sm"
             >
-              <p className="text-sm font-medium text-zinc-900">{stat.tag}</p>
-              <div className="mt-3 grid gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-zinc-600">Used</span>
-                  <span className="font-semibold text-zinc-900">{stat.used}</span>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-zinc-900">{stat.tag}</p>
+                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
+                  {stat.used} sent
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs text-zinc-500">Interview</span>
+                    <span
+                      className="text-sm font-semibold"
+                      style={{ color: rateColor(stat.interviewRate) }}
+                    >
+                      {stat.interviews} · {stat.interviewRate.toFixed(0)}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: `${Math.min(stat.interviewRate, 100)}%`,
+                        background: rateColor(stat.interviewRate),
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-zinc-600">Interviews</span>
-                  <span className="font-semibold text-purple-600">
-                    {stat.interviews} ({stat.interviewRate.toFixed(0)}%)
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-zinc-600">Offers</span>
-                  <span className="font-semibold text-green-600">
-                    {stat.offers} ({stat.offerRate.toFixed(0)}%)
-                  </span>
+                <div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs text-zinc-500">Offers</span>
+                    <span className="text-sm font-semibold text-emerald-600">
+                      {stat.offers} · {stat.offerRate.toFixed(0)}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-700"
+                      style={{ width: `${Math.min(stat.offerRate, 100)}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Comparison chart */}
-        <div className="border-t border-zinc-200 pt-4">
-          <h4 className="mb-3 text-sm font-medium text-zinc-700">
+        <div className="rounded-xl bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/30 p-4">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
             Interview rate comparison
-          </h4>
-          <ResponsiveContainer width="100%" height={250}>
+          </p>
+          <ResponsiveContainer width="100%" height={Math.max(220, radialData.length * 36)}>
             <BarChart
               data={data}
-              margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+              layout="vertical"
+              margin={{ top: 10, right: 24, left: 8, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" horizontal={false} />
               <XAxis
-                dataKey="tag"
-                angle={-45}
-                textAnchor="end"
-                height={80}
-                tick={{ fontSize: 11 }}
+                type="number"
+                tick={{ fontSize: 11, fill: '#71717a' }}
+                axisLine={false}
+                tickLine={false}
               />
-              <YAxis tick={{ fontSize: 12 }} />
+              <YAxis
+                type="category"
+                dataKey="tag"
+                width={110}
+                tick={{ fontSize: 11, fill: '#3f3f46' }}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
                   border: '1px solid #e4e4e7',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
+                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                  fontSize: '12px',
                 }}
+                cursor={{ fill: 'rgba(0,0,0,0.04)' }}
                 formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
               />
-              <Legend />
-              <Bar dataKey="interviewRate" fill="#8b5cf6" name="Interview Rate" />
-              <Bar dataKey="offerRate" fill="#10b981" name="Offer Rate" />
+              <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
+                {data.map((entry, idx) => (
+                  <Cell key={idx} fill={rateColor(entry.interviewRate)} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
+
+          {radialData.length > 0 && (
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-3">
+              {radialData.slice(0, 3).map((entry) => (
+                <div
+                  key={entry.tag}
+                  className="flex items-center gap-2 rounded-lg bg-white/70 px-2 py-1.5"
+                >
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ background: entry.fill }}
+                    aria-hidden
+                  />
+                  <p className="min-w-0 truncate text-xs text-zinc-700">
+                    <span className="font-medium">{entry.tag}</span>{' '}
+                    <span className="text-zinc-500">{entry.interviewRate}%</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -135,7 +135,7 @@ export function ApplicationForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-2xl rounded-[12px] border border-zinc-200 bg-white p-6"
+      className="max-w-2xl rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
@@ -291,14 +291,14 @@ export function ApplicationForm({
       <div className="mt-6 flex gap-2">
         <button
           type="submit"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-transform hover:scale-[1.02]"
         >
           {isEdit ? 'Save changes' : 'Add application'}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-zinc-200 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50"
+          className="rounded-lg border border-zinc-200 px-4 py-2 text-sm text-zinc-700 transition-colors hover:bg-zinc-50"
         >
           Cancel
         </button>

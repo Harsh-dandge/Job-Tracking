@@ -1,15 +1,189 @@
+import type { LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { useMemo } from 'react'
+
 interface KpiCardProps {
   label: string
   count: number
   percent: number
+  trend?: 'up' | 'down' | 'flat'
+  trendValue?: string
+  sparkline?: number[]
+  icon: LucideIcon
+  accent: 'blue' | 'purple' | 'emerald' | 'amber' | 'rose'
+  subtitle?: string
 }
 
-export function KpiCard({ label, count, percent }: KpiCardProps) {
+const ACCENTS: Record<
+  KpiCardProps['accent'],
+  { bg: string; ring: string; text: string; iconBg: string; iconText: string; stroke: string; fill: string }
+> = {
+  blue: {
+    bg: 'from-blue-500/10 via-blue-400/5 to-transparent',
+    ring: 'ring-blue-100',
+    text: 'text-blue-700',
+    iconBg: 'bg-blue-100',
+    iconText: 'text-blue-600',
+    stroke: '#2563eb',
+    fill: 'rgba(59,130,246,0.15)',
+  },
+  purple: {
+    bg: 'from-violet-500/10 via-violet-400/5 to-transparent',
+    ring: 'ring-violet-100',
+    text: 'text-violet-700',
+    iconBg: 'bg-violet-100',
+    iconText: 'text-violet-600',
+    stroke: '#7c3aed',
+    fill: 'rgba(139,92,246,0.15)',
+  },
+  emerald: {
+    bg: 'from-emerald-500/10 via-emerald-400/5 to-transparent',
+    ring: 'ring-emerald-100',
+    text: 'text-emerald-700',
+    iconBg: 'bg-emerald-100',
+    iconText: 'text-emerald-600',
+    stroke: '#059669',
+    fill: 'rgba(16,185,129,0.15)',
+  },
+  amber: {
+    bg: 'from-amber-500/10 via-amber-400/5 to-transparent',
+    ring: 'ring-amber-100',
+    text: 'text-amber-700',
+    iconBg: 'bg-amber-100',
+    iconText: 'text-amber-600',
+    stroke: '#d97706',
+    fill: 'rgba(245,158,11,0.15)',
+  },
+  rose: {
+    bg: 'from-rose-500/10 via-rose-400/5 to-transparent',
+    ring: 'ring-rose-100',
+    text: 'text-rose-700',
+    iconBg: 'bg-rose-100',
+    iconText: 'text-rose-600',
+    stroke: '#e11d48',
+    fill: 'rgba(244,63,94,0.15)',
+  },
+}
+
+function buildPath(values: number[], width: number, height: number): string {
+  if (values.length === 0) return ''
+  const max = Math.max(...values, 1)
+  const min = Math.min(...values, 0)
+  const range = max - min || 1
+  const step = width / Math.max(values.length - 1, 1)
+  return values
+    .map((value, index) => {
+      const x = index * step
+      const y = height - ((value - min) / range) * height
+      return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`
+    })
+    .join(' ')
+}
+
+function buildAreaPath(values: number[], width: number, height: number): string {
+  const linePath = buildPath(values, width, height)
+  if (!linePath) return ''
+  const step = width / Math.max(values.length - 1, 1)
+  const lastX = (values.length - 1) * step
+  return `${linePath} L ${lastX.toFixed(2)} ${height} L 0 ${height} Z`
+}
+
+export function KpiCard({
+  label,
+  count,
+  percent,
+  trend = 'flat',
+  trendValue,
+  sparkline = [],
+  icon: Icon,
+  accent,
+  subtitle,
+}: KpiCardProps) {
+  const accentStyle = ACCENTS[accent]
+
+  const TrendIcon =
+    trend === 'up' ? ArrowUpRight : trend === 'down' ? ArrowDownRight : null
+
+  const trendColor =
+    trend === 'up'
+      ? 'text-emerald-600 bg-emerald-50'
+      : trend === 'down'
+        ? 'text-rose-600 bg-rose-50'
+        : 'text-zinc-500 bg-zinc-50'
+
+  const width = 120
+  const height = 36
+  const path = useMemo(() => buildPath(sparkline, width, height), [sparkline])
+  const area = useMemo(() => buildAreaPath(sparkline, width, height), [sparkline])
+
   return (
-    <div className="rounded-[12px] border border-zinc-200 bg-white p-5">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className="mt-2 text-3xl font-medium text-zinc-900">{count}</p>
-      <p className="mt-1 text-sm text-zinc-500">{percent}% of total</p>
+    <div
+      className={`kpi-glow relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-5 ring-1 ring-inset ${accentStyle.ring} animate-fade-up`}
+    >
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accentStyle.bg}`}
+        aria-hidden
+      />
+
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            {label}
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900">
+            {count}
+          </p>
+          {subtitle ? (
+            <p className="mt-1 text-xs text-zinc-500">{subtitle}</p>
+          ) : (
+            <p className="mt-1 text-xs text-zinc-500">{percent}% of total</p>
+          )}
+        </div>
+        <div
+          className={`flex size-9 items-center justify-center rounded-xl ${accentStyle.iconBg}`}
+        >
+          <Icon size={16} strokeWidth={2} className={accentStyle.iconText} />
+        </div>
+      </div>
+
+      <div className="relative mt-4 flex items-end justify-between gap-3">
+        {sparkline.length > 1 ? (
+          <svg
+            width={width}
+            height={height}
+            viewBox={`0 0 ${width} ${height}`}
+            className="overflow-visible"
+            aria-hidden
+          >
+            <defs>
+              <linearGradient id={`spark-${accent}`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor={accentStyle.fill} />
+                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+              </linearGradient>
+            </defs>
+            <path d={area} fill={`url(#spark-${accent})`} />
+            <path
+              d={path}
+              fill="none"
+              stroke={accentStyle.stroke}
+              strokeWidth={1.75}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : (
+          <div style={{ width, height }} />
+        )}
+
+        {TrendIcon && trendValue ? (
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${trendColor}`}
+          >
+            <TrendIcon size={12} strokeWidth={2.25} />
+            {trendValue}
+          </span>
+        ) : null}
+      </div>
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Cell,
 } from 'recharts'
 import type { Application } from '../types'
 
@@ -13,10 +14,15 @@ interface EmailPerformanceChartProps {
   applications: Application[]
 }
 
+function rateColor(rate: number): string {
+  if (rate >= 30) return '#10b981'
+  if (rate >= 15) return '#f59e0b'
+  return '#f43f5e'
+}
+
 export function EmailPerformanceChart({
   applications,
 }: EmailPerformanceChartProps) {
-  // Group by email and calculate stats
   const emailStats = new Map<
     string,
     {
@@ -30,7 +36,7 @@ export function EmailPerformanceChart({
   >()
 
   applications.forEach((app) => {
-    const existing = emailStats.get(app.emailUsed) || {
+    const existing = emailStats.get(app.emailUsed) ?? {
       email: app.emailUsed,
       applied: 0,
       interviews: 0,
@@ -39,9 +45,9 @@ export function EmailPerformanceChart({
       offerRate: 0,
     }
 
-    existing.applied++
-    if (app.status === 'interview') existing.interviews++
-    if (app.status === 'offered') existing.offers++
+    existing.applied += 1
+    if (app.status === 'interview') existing.interviews += 1
+    if (app.status === 'offered') existing.offers += 1
 
     existing.interviewRate = (existing.interviews / existing.applied) * 100
     existing.offerRate = (existing.offers / existing.applied) * 100
@@ -53,40 +59,49 @@ export function EmailPerformanceChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-[12px] border border-zinc-200 bg-white p-6">
-        <h3 className="mb-4 text-base font-medium text-zinc-900">
+      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6">
+        <h3 className="text-base font-medium text-zinc-900">
           Performance by email
         </h3>
-        <p className="text-sm text-zinc-500">No data yet</p>
+        <p className="mt-2 text-sm text-zinc-500">No data yet</p>
       </div>
     )
   }
 
   return (
-    <div className="rounded-[12px] border border-zinc-200 bg-white p-6">
-      <h3 className="mb-4 text-base font-medium text-zinc-900">
-        Performance by email
-      </h3>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Identity performance
+          </p>
+          <h3 className="mt-1 text-base font-medium text-zinc-900">
+            Performance by email
+          </h3>
+        </div>
+        <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-medium text-violet-700">
+          Interview rate bar
+        </span>
+      </div>
 
-      <div className="space-y-6">
-        {/* Email performance table */}
-        <div className="overflow-x-auto">
+      <div className="space-y-5">
+        <div className="overflow-x-auto rounded-xl border border-zinc-100">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-xs font-medium uppercase text-zinc-600">
-                <th className="px-3 py-2 text-left">Email</th>
-                <th className="px-3 py-2 text-right">Applied</th>
-                <th className="px-3 py-2 text-right">Interviews</th>
-                <th className="px-3 py-2 text-right">Interview Rate</th>
-                <th className="px-3 py-2 text-right">Offers</th>
-                <th className="px-3 py-2 text-right">Offer Rate</th>
+              <tr className="border-b border-zinc-100 bg-zinc-50/50 text-xs font-medium uppercase text-zinc-500">
+                <th className="px-3 py-2.5 text-left">Email</th>
+                <th className="px-3 py-2.5 text-right">Applied</th>
+                <th className="px-3 py-2.5 text-right">Interviews</th>
+                <th className="px-3 py-2.5 text-right">Interview rate</th>
+                <th className="px-3 py-2.5 text-right">Offers</th>
+                <th className="px-3 py-2.5 text-right">Offer rate</th>
               </tr>
             </thead>
             <tbody>
-              {data.map((stat, idx) => (
+              {data.map((stat) => (
                 <tr
-                  key={idx}
-                  className="border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50"
+                  key={stat.email}
+                  className="border-b border-zinc-50 transition-colors last:border-b-0 hover:bg-zinc-50/60"
                 >
                   <td className="px-3 py-3 font-medium text-zinc-900">
                     {stat.email}
@@ -98,15 +113,32 @@ export function EmailPerformanceChart({
                     {stat.interviews}
                   </td>
                   <td className="px-3 py-3 text-right">
-                    <span className="inline-block rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
-                      {stat.interviewRate.toFixed(1)}%
-                    </span>
+                    <div className="inline-flex items-center gap-2">
+                      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-zinc-100 sm:block">
+                        <div
+                          className="h-full rounded-full transition-all duration-700"
+                          style={{
+                            width: `${Math.min(stat.interviewRate, 100)}%`,
+                            background: rateColor(stat.interviewRate),
+                          }}
+                        />
+                      </div>
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        style={{
+                          color: rateColor(stat.interviewRate),
+                          background: `${rateColor(stat.interviewRate)}15`,
+                        }}
+                      >
+                        {stat.interviewRate.toFixed(1)}%
+                      </span>
+                    </div>
                   </td>
                   <td className="px-3 py-3 text-right text-zinc-600">
                     {stat.offers}
                   </td>
                   <td className="px-3 py-3 text-right">
-                    <span className="inline-block rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
+                    <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                       {stat.offerRate.toFixed(1)}%
                     </span>
                   </td>
@@ -116,34 +148,47 @@ export function EmailPerformanceChart({
           </table>
         </div>
 
-        {/* Comparison bar chart */}
-        <div className="border-t border-zinc-200 pt-4">
+        <div className="border-t border-zinc-100 pt-4">
           <h4 className="mb-3 text-sm font-medium text-zinc-700">
             Interview rate by email
           </h4>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart
               data={data}
-              margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+              margin={{ top: 20, right: 16, left: 0, bottom: 50 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
               <XAxis
                 dataKey="email"
-                angle={-45}
+                angle={-30}
                 textAnchor="end"
-                height={80}
-                tick={{ fontSize: 11 }}
+                height={60}
+                tick={{ fontSize: 11, fill: '#71717a' }}
+                axisLine={false}
+                tickLine={false}
               />
-              <YAxis tick={{ fontSize: 12 }} />
+              <YAxis
+                tick={{ fontSize: 11, fill: '#71717a' }}
+                axisLine={false}
+                tickLine={false}
+                width={32}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
                   border: '1px solid #e4e4e7',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
+                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                  fontSize: '12px',
                 }}
+                cursor={{ fill: 'rgba(0,0,0,0.04)' }}
                 formatter={(value) => `${(value as number).toFixed(1)}%`}
               />
-              <Bar dataKey="interviewRate" fill="#8b5cf6" name="Interview Rate" />
+              <Bar dataKey="interviewRate" radius={[6, 6, 0, 0]}>
+                {data.map((entry, idx) => (
+                  <Cell key={idx} fill={rateColor(entry.interviewRate)} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

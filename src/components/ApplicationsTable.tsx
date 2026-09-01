@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Building2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Application, ApplicationStatus } from '../types'
 import { STATUS_OPTIONS } from '../types'
@@ -23,6 +23,36 @@ function formatAppliedDate(value: string): string {
   })
 }
 
+function companyInitials(company: string): string {
+  const trimmed = company.trim()
+  if (!trimmed) return '?'
+  return trimmed
+    .split(/\s+/)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
+    .slice(0, 2) || '?'
+}
+
+const COMPANY_PALETTE = [
+  'from-blue-500 to-indigo-500',
+  'from-emerald-500 to-teal-500',
+  'from-amber-500 to-orange-500',
+  'from-rose-500 to-pink-500',
+  'from-violet-500 to-purple-500',
+  'from-cyan-500 to-sky-500',
+  'from-fuchsia-500 to-pink-500',
+  'from-lime-500 to-green-500',
+]
+
+function colorFor(company: string): string {
+  let hash = 0
+  for (let i = 0; i < company.length; i += 1) {
+    hash = (hash << 5) - hash + company.charCodeAt(i)
+    hash |= 0
+  }
+  return COMPANY_PALETTE[Math.abs(hash) % COMPANY_PALETTE.length]
+}
+
 export function ApplicationsTable({
   applications,
   variant,
@@ -36,10 +66,10 @@ export function ApplicationsTable({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-[12px] border border-zinc-200 bg-white">
+      <div className="overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium uppercase tracking-wide text-zinc-500">
+            <tr className="border-b border-zinc-100 bg-gradient-to-r from-zinc-50/70 to-zinc-50/30 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               <th className="px-4 py-3">Company</th>
               <th className="px-4 py-3">{compact ? 'Role' : 'Job title'}</th>
               <th className="px-4 py-3">Applied</th>
@@ -58,11 +88,26 @@ export function ApplicationsTable({
             {applications.map((app) => (
               <tr
                 key={app.id}
-                className="cursor-pointer border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50"
+                className="group cursor-pointer border-b border-zinc-50 transition-colors last:border-b-0 hover:bg-blue-50/40"
                 onClick={() => onSelect?.(app)}
               >
-                <td className="px-4 py-3 font-medium text-zinc-900">{app.company}</td>
-                <td className="px-4 py-3 text-zinc-700">{app.jobTitle}</td>
+                <td className="px-4 py-3 font-medium text-zinc-900">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`flex size-8 items-center justify-center rounded-lg bg-gradient-to-br text-[10px] font-semibold text-white shadow-sm ${colorFor(app.company)}`}
+                      aria-hidden
+                    >
+                      {companyInitials(app.company)}
+                    </span>
+                    <span className="truncate">{app.company}</span>
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-zinc-700">
+                  <div className="flex items-center gap-2">
+                    <Building2 size={12} className="text-zinc-300" aria-hidden />
+                    <span className="truncate">{app.jobTitle}</span>
+                  </div>
+                </td>
                 <td className="whitespace-nowrap px-4 py-3 text-zinc-600">
                   {formatAppliedDate(app.appliedDate)}
                 </td>
@@ -71,9 +116,14 @@ export function ApplicationsTable({
                     <td className="px-4 py-3 text-zinc-600">{app.emailUsed}</td>
                     <td className="px-4 py-3 text-zinc-600">{app.resumeTag}</td>
                     <td className="px-4 py-3 text-zinc-600">
-                      {app.hasReferral
-                        ? `Yes${app.referrerName ? ` · ${app.referrerName}` : ''}`
-                        : 'No'}
+                      {app.hasReferral ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                          <span className="size-1.5 rounded-full bg-emerald-500" />
+                          Yes{app.referrerName ? ` · ${app.referrerName}` : ''}
+                        </span>
+                      ) : (
+                        <span className="text-zinc-400">No</span>
+                      )}
                     </td>
                   </>
                 )}
@@ -85,7 +135,7 @@ export function ApplicationsTable({
                       onChange={(event) =>
                         onStatusChange(app.id, event.target.value as ApplicationStatus)
                       }
-                      className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-sm text-zinc-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-sm text-zinc-800 transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     >
                       {STATUS_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -99,17 +149,17 @@ export function ApplicationsTable({
                 </td>
                 {!compact && (
                   <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1">
+                    <div className="flex justify-end gap-1 opacity-60 transition-opacity group-hover:opacity-100">
                       <button
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation()
                           onEdit?.(app)
                         }}
-                        className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+                        className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-blue-50 hover:text-blue-700"
                         aria-label={`Edit ${app.company} ${app.jobTitle}`}
                       >
-                        <Pencil size={16} strokeWidth={1.75} />
+                        <Pencil size={15} strokeWidth={1.75} />
                       </button>
                       <button
                         type="button"
@@ -117,10 +167,10 @@ export function ApplicationsTable({
                           event.stopPropagation()
                           setPendingDelete(app)
                         }}
-                        className="rounded-md p-1.5 text-zinc-500 hover:bg-red-50 hover:text-red-700"
+                        className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
                         aria-label={`Delete ${app.company} ${app.jobTitle}`}
                       >
-                        <Trash2 size={16} strokeWidth={1.75} />
+                        <Trash2 size={15} strokeWidth={1.75} />
                       </button>
                     </div>
                   </td>
@@ -133,24 +183,24 @@ export function ApplicationsTable({
 
       {pendingDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/30 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-sm animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-title"
         >
-          <div className="w-full max-w-sm rounded-[12px] border border-zinc-200 bg-white p-5">
-            <h2 id="delete-title" className="text-base font-medium text-zinc-900">
+          <div className="w-full max-w-sm rounded-[14px] border border-zinc-200 bg-white p-5 shadow-xl animate-fade-up">
+            <h2 id="delete-title" className="text-base font-semibold text-zinc-900">
               Delete application?
             </h2>
             <p className="mt-2 text-sm text-zinc-600">
-              This will remove {pendingDelete.jobTitle} at {pendingDelete.company}. This
-              cannot be undone.
+              This will remove {pendingDelete.jobTitle} at {pendingDelete.company}.
+              This cannot be undone.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
-                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50"
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50"
               >
                 Cancel
               </button>
@@ -160,7 +210,7 @@ export function ApplicationsTable({
                   onDelete?.(pendingDelete.id)
                   setPendingDelete(null)
                 }}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+                className="rounded-lg bg-gradient-to-r from-rose-600 to-red-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-transform hover:scale-[1.02]"
               >
                 Delete
               </button>
