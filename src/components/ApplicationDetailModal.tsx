@@ -1,0 +1,178 @@
+import { X } from 'lucide-react'
+import type {
+  Application,
+  ApplicationStatus,
+  InterviewNoteEntry,
+  NextActionEntry,
+  StatusHistoryEntry,
+} from '../types'
+import { StatusHistory } from './StatusHistory'
+import { InterviewNotes } from './InterviewNotes'
+import { NextActions } from './NextActions'
+import { StatusBadge } from './StatusBadge'
+import { formatDistanceToNow, parseISO } from 'date-fns'
+
+interface ApplicationDetailModalProps {
+  application: Application
+  statusHistory: StatusHistoryEntry[]
+  interviewNotes: InterviewNoteEntry[]
+  nextActions: NextActionEntry[]
+  onClose: () => void
+  onUpdateStatus: (status: ApplicationStatus, note?: string) => Promise<void>
+  onAddInterviewNote: (note: Omit<InterviewNoteEntry, 'applicationId'>) => Promise<void>
+  onDeleteInterviewNote: (noteId: number) => Promise<void>
+  onAddNextAction: (action: Omit<NextActionEntry, 'applicationId'>) => Promise<void>
+  onUpdateNextAction: (actionId: number, updates: Partial<NextActionEntry>) => Promise<void>
+  onDeleteNextAction: (actionId: number) => Promise<void>
+  isLoading?: boolean
+}
+
+export function ApplicationDetailModal({
+  application,
+  statusHistory,
+  interviewNotes,
+  nextActions,
+  onClose,
+  onUpdateStatus,
+  onAddInterviewNote,
+  onDeleteInterviewNote,
+  onAddNextAction,
+  onUpdateNextAction,
+  onDeleteNextAction,
+  isLoading = false,
+}: ApplicationDetailModalProps) {
+  const daysAgo = formatDistanceToNow(parseISO(application.appliedDate), {
+    addSuffix: true,
+  })
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-end overflow-y-auto bg-zinc-900/30">
+      {/* Drawer panel */}
+      <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-zinc-200 bg-white shadow-lg">
+        {/* Header */}
+        <div className="sticky top-0 border-b border-zinc-200 bg-white p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3">
+                <h2 className="truncate text-xl font-semibold text-zinc-900">
+                  {application.jobTitle}
+                </h2>
+                <StatusBadge status={application.status} />
+              </div>
+              <p className="mt-1 text-sm text-zinc-600">{application.company}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-2 hover:bg-zinc-100"
+            >
+              <X size={20} className="text-zinc-400" />
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="space-y-8 p-6">
+          {/* Overview section */}
+          <section className="space-y-4">
+            <h3 className="font-medium text-zinc-900">Application details</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Applied date
+                </p>
+                <p className="mt-1 text-sm font-medium text-zinc-900">
+                  {application.appliedDate} ({daysAgo})
+                </p>
+              </div>
+              <div className="rounded-lg bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Job ID
+                </p>
+                <p className="mt-1 text-sm font-medium text-zinc-900">
+                  {application.jobId || '—'}
+                </p>
+              </div>
+              <div className="rounded-lg bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Email used
+                </p>
+                <p className="mt-1 truncate text-sm font-medium text-zinc-900">
+                  {application.emailUsed}
+                </p>
+              </div>
+              <div className="rounded-lg bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Resume tag
+                </p>
+                <p className="mt-1 text-sm font-medium text-zinc-900">
+                  {application.resumeTag}
+                </p>
+              </div>
+              <div className="rounded-lg bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Referral
+                </p>
+                <p className="mt-1 text-sm font-medium text-zinc-900">
+                  {application.hasReferral
+                    ? `Yes${application.referrerName ? ` · ${application.referrerName}` : ''}`
+                    : 'No'}
+                </p>
+              </div>
+            </div>
+
+            {application.jobDescription && (
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600">
+                  Job description
+                </p>
+                <p className="mt-2 text-sm text-zinc-700 line-clamp-3">
+                  {application.jobDescription}
+                </p>
+              </div>
+            )}
+          </section>
+
+          <hr className="border-zinc-200" />
+
+          {/* Status history */}
+          <section>
+            <StatusHistory
+              applicationId={application.id}
+              history={statusHistory}
+              onUpdateStatus={onUpdateStatus}
+              isLoading={isLoading}
+            />
+          </section>
+
+          <hr className="border-zinc-200" />
+
+          {/* Interview notes */}
+          <section>
+            <InterviewNotes
+              applicationId={application.id}
+              notes={interviewNotes}
+              onAddNote={onAddInterviewNote}
+              onDeleteNote={onDeleteInterviewNote}
+              isLoading={isLoading}
+            />
+          </section>
+
+          <hr className="border-zinc-200" />
+
+          {/* Next actions */}
+          <section>
+            <NextActions
+              applicationId={application.id}
+              actions={nextActions}
+              onAddAction={onAddNextAction}
+              onUpdateAction={onUpdateNextAction}
+              onDeleteAction={onDeleteNextAction}
+              isLoading={isLoading}
+            />
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
