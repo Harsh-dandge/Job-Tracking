@@ -122,16 +122,18 @@ function AppShell() {
           navigate(next)
         }}
       />
-      <main className="min-w-0 flex-1 p-6 md:p-8">
+      <main className="min-w-0 flex-1 px-4 pt-16 pb-6 sm:px-6 md:p-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <div className="min-w-0 pl-1 md:pl-0">
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
               {titles[view]}
             </h1>
-            <p className="mt-1 text-sm text-zinc-500">{subtitles[view]}</p>
+            <p className="mt-1 text-xs text-zinc-500 sm:text-sm">
+              {subtitles[view]}
+            </p>
           </div>
           {view !== 'add' && (
-            <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-600 shadow-sm">
+            <div className="hidden items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-600 shadow-sm sm:flex">
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
               {applications.length} applications tracked
             </div>
@@ -143,9 +145,9 @@ function AppShell() {
         {view === 'applications' && (
           <div className="space-y-4">
             <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="relative min-w-[220px] flex-1">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                  <label className="relative w-full sm:min-w-[220px] sm:flex-1">
                     <Search
                       size={16}
                       className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
@@ -164,7 +166,7 @@ function AppShell() {
                     onChange={(event) =>
                       setStatusFilter(event.target.value as ApplicationStatus | 'all')
                     }
-                    className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
+                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm sm:w-auto"
                   >
                     <option value="all">All statuses</option>
                     {STATUS_OPTIONS.map((option) => (
@@ -180,7 +182,7 @@ function AppShell() {
                         setQuery('')
                         setStatusFilter('all')
                       }}
-                      className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
+                      className="self-start rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
                     >
                       Clear filters
                     </button>
@@ -194,7 +196,7 @@ function AppShell() {
                       applicationsToCsv(applications),
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 sm:w-auto sm:justify-start"
                 >
                   <Download size={16} strokeWidth={1.75} />
                   Export CSV

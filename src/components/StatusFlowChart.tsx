@@ -74,13 +74,13 @@ export function StatusFlowChart({ applications }: StatusFlowChartProps) {
   const rejectionRate = ((counts.rejected ?? 0) / total) * 100
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <div>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Pipeline funnel
           </p>
-          <h3 className="mt-1 text-lg font-medium text-zinc-900">
+          <h3 className="mt-1 text-base font-medium text-zinc-900 sm:text-lg">
             Application flow
           </h3>
         </div>
@@ -90,56 +90,63 @@ export function StatusFlowChart({ applications }: StatusFlowChartProps) {
         </div>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-5">
-        {nodes.map((node, index) => {
-          const pct = ((node.count / total) * 100).toFixed(0)
-          const heightPct = Math.max((node.count / maxCount) * 100, node.count > 0 ? 18 : 6)
-          return (
-            <div key={node.key} className="flex flex-col items-center">
-              <div className="flex h-44 w-full items-end justify-center">
-                <div
-                  className={`relative w-full max-w-[110px] overflow-hidden rounded-xl ${node.bg} px-3 py-3 ring-1 ring-inset ${node.ring} transition-all duration-700 ease-out`}
-                  style={{ height: `${heightPct}%`, minHeight: 60 }}
-                  title={`${node.label}: ${node.count}`}
-                >
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-b from-white/80 to-transparent" />
-                  <div className="flex h-full flex-col items-center justify-center text-center">
-                    <p className={`text-2xl font-semibold ${node.color}`}>
-                      {node.count}
-                    </p>
-                    <p className={`text-[11px] font-medium ${node.color}`}>
-                      {node.label}
-                    </p>
+      <div className="-mx-1 overflow-x-auto pb-2 sm:mx-0 sm:overflow-visible sm:pb-0">
+        <div className="grid min-w-[520px] grid-cols-5 gap-3 px-1 sm:min-w-0 sm:px-0 md:gap-5">
+          {nodes.map((node, index) => {
+            const pct = ((node.count / total) * 100).toFixed(0)
+            const heightPct = Math.max(
+              (node.count / maxCount) * 100,
+              node.count > 0 ? 18 : 6,
+            )
+            return (
+              <div key={node.key} className="flex flex-col items-center">
+                <div className="flex h-36 w-full items-end justify-center sm:h-44">
+                  <div
+                    className={`relative w-full max-w-[110px] overflow-hidden rounded-xl ${node.bg} px-2 py-2 ring-1 ring-inset sm:px-3 sm:py-3 ${node.ring} transition-all duration-700 ease-out`}
+                    style={{ height: `${heightPct}%`, minHeight: 52 }}
+                    title={`${node.label}: ${node.count}`}
+                  >
+                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-b from-white/80 to-transparent" />
+                    <div className="flex h-full flex-col items-center justify-center text-center">
+                      <p className={`text-xl font-semibold sm:text-2xl ${node.color}`}>
+                        {node.count}
+                      </p>
+                      <p
+                        className={`text-[10px] font-medium sm:text-[11px] ${node.color}`}
+                      >
+                        {node.label}
+                      </p>
+                    </div>
                   </div>
                 </div>
+                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500 sm:text-xs">
+                  <span>{pct}%</span>
+                  {index < nodes.length - 1 && (
+                    <svg
+                      width="14"
+                      height="10"
+                      viewBox="0 0 14 10"
+                      fill="none"
+                      className="text-zinc-300"
+                      aria-hidden
+                    >
+                      <path
+                        d="M1 5h12m0 0L9 1m4 4-4 4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
-                <span>{pct}%</span>
-                {index < nodes.length - 1 && (
-                  <svg
-                    width="14"
-                    height="10"
-                    viewBox="0 0 14 10"
-                    fill="none"
-                    className="text-zinc-300"
-                    aria-hidden
-                  >
-                    <path
-                      d="M1 5h12m0 0L9 1m4 4-4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
 
-      <div className="mt-6 grid gap-3 border-t border-zinc-100 pt-5 sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-4 sm:mt-6 sm:grid-cols-4 sm:pt-5">
         <Metric
           label="Success rate"
           value={`${successRate.toFixed(1)}%`}

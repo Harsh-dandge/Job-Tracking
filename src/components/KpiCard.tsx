@@ -118,7 +118,7 @@ export function KpiCard({
 
   return (
     <div
-      className={`kpi-glow relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-5 ring-1 ring-inset ${accentStyle.ring} animate-fade-up`}
+      className={`kpi-glow relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 ring-1 ring-inset sm:p-5 ${accentStyle.ring} animate-fade-up`}
     >
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accentStyle.bg}`}
@@ -127,26 +127,30 @@ export function KpiCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs">
             {label}
           </p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 sm:mt-2 sm:text-3xl">
             {count}
           </p>
           {subtitle ? (
-            <p className="mt-1 text-xs text-zinc-500">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs">
+              {subtitle}
+            </p>
           ) : (
-            <p className="mt-1 text-xs text-zinc-500">{percent}% of total</p>
+            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs">
+              {percent}% of total
+            </p>
           )}
         </div>
         <div
-          className={`flex size-9 items-center justify-center rounded-xl ${accentStyle.iconBg}`}
+          className={`flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-9 ${accentStyle.iconBg}`}
         >
-          <Icon size={16} strokeWidth={2} className={accentStyle.iconText} />
+          <Icon size={15} strokeWidth={2} className={accentStyle.iconText} />
         </div>
       </div>
 
-      <div className="relative mt-4 flex items-end justify-between gap-3">
+      <div className="relative mt-3 flex items-end justify-between gap-3 sm:mt-4">
         {sparkline.length > 1 ? (
           <svg
             width={width}

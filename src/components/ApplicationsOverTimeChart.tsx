@@ -86,9 +86,9 @@ export function ApplicationsOverTimeChart({
           : 'flat'
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Trajectory
           </p>
@@ -96,15 +96,15 @@ export function ApplicationsOverTimeChart({
             Applications over time
           </h3>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <LegendDot color="#3b82f6" label="Applied" />
           <LegendDot color="#f59e0b" label="Interview" />
           <LegendDot color="#10b981" label="Offered" />
         </div>
       </div>
 
-      <div className="mb-3 flex items-end gap-2">
-        <p className="text-3xl font-semibold text-zinc-900">{lastWeek}</p>
+      <div className="mb-3 flex flex-wrap items-end gap-2">
+        <p className="text-2xl font-semibold text-zinc-900 sm:text-3xl">{lastWeek}</p>
         <p className="pb-1 text-xs text-zinc-500">apps this week</p>
         <span
           className={`mb-1 ml-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -119,74 +119,79 @@ export function ApplicationsOverTimeChart({
         </span>
       </div>
 
-      <ResponsiveContainer width="100%" height={260}>
-        <AreaChart
-          data={data}
-          margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
-        >
-          <defs>
-            <linearGradient id="grad-applied" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
-              <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
-            </linearGradient>
-            <linearGradient id="grad-interview" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
-            </linearGradient>
-            <linearGradient id="grad-offered" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
-          <XAxis
-            dataKey="label"
-            tick={{ fontSize: 11, fill: '#71717a' }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            tick={{ fontSize: 11, fill: '#71717a' }}
-            axisLine={false}
-            tickLine={false}
-            width={32}
-          />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#ffffff',
-              border: '1px solid #e4e4e7',
-              borderRadius: '10px',
-              boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
-              fontSize: '12px',
-            }}
-            cursor={{ stroke: '#a1a1aa', strokeDasharray: '3 3' }}
-          />
-          <Area
-            type="monotone"
-            dataKey="applied"
-            stroke="#3b82f6"
-            strokeWidth={2.25}
-            fill="url(#grad-applied)"
-            activeDot={{ r: 4, strokeWidth: 0 }}
-          />
-          <Area
-            type="monotone"
-            dataKey="interview"
-            stroke="#f59e0b"
-            strokeWidth={2.25}
-            fill="url(#grad-interview)"
-            activeDot={{ r: 4, strokeWidth: 0 }}
-          />
-          <Area
-            type="monotone"
-            dataKey="offered"
-            stroke="#10b981"
-            strokeWidth={2.25}
-            fill="url(#grad-offered)"
-            activeDot={{ r: 4, strokeWidth: 0 }}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
+      <div className="-mx-4 overflow-x-auto sm:mx-0 sm:overflow-visible">
+        <div className="min-w-[520px] px-4 sm:min-w-0 sm:px-0">
+          <ResponsiveContainer width="100%" height={220} minHeight={220}>
+            <AreaChart
+              data={data}
+              margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="grad-applied" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="grad-interview" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="grad-offered" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 11, fill: '#71717a' }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={20}
+              />
+              <YAxis
+                tick={{ fontSize: 11, fill: '#71717a' }}
+                axisLine={false}
+                tickLine={false}
+                width={32}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #e4e4e7',
+                  borderRadius: '10px',
+                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                  fontSize: '12px',
+                }}
+                cursor={{ stroke: '#a1a1aa', strokeDasharray: '3 3' }}
+              />
+              <Area
+                type="monotone"
+                dataKey="applied"
+                stroke="#3b82f6"
+                strokeWidth={2.25}
+                fill="url(#grad-applied)"
+                activeDot={{ r: 4, strokeWidth: 0 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="interview"
+                stroke="#f59e0b"
+                strokeWidth={2.25}
+                fill="url(#grad-interview)"
+                activeDot={{ r: 4, strokeWidth: 0 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="offered"
+                stroke="#10b981"
+                strokeWidth={2.25}
+                fill="url(#grad-offered)"
+                activeDot={{ r: 4, strokeWidth: 0 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
     </div>
   )
 }

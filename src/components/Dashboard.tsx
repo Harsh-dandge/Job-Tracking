@@ -121,11 +121,11 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
   if (applications.length === 0) {
     return (
-      <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-8 py-20 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
+      <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-16 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:px-8 sm:py-20">
         <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50">
           <Inbox className="text-blue-500" size={26} strokeWidth={1.75} />
         </div>
-        <h2 className="mt-5 text-lg font-semibold text-zinc-900">
+        <h2 className="mt-5 text-base font-semibold text-zinc-900 sm:text-lg">
           Start your job search pipeline
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500">
@@ -145,8 +145,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <div className="stagger-1">
           <KpiCard
             label="Total applications"
@@ -201,13 +201,13 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
+      <section className="overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
               Pipeline health
             </p>
-            <h2 className="mt-1 text-lg font-medium text-zinc-900">
+            <h2 className="mt-1 text-base font-medium text-zinc-900 sm:text-lg">
               Career momentum at a glance
             </h2>
           </div>
@@ -217,7 +217,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
           <Pillar
             label="Active pipeline"
             value={stats.total}
@@ -253,7 +253,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
       <StatusFlowChart applications={applications} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:gap-6 lg:grid-cols-2">
         <CompanyPerformanceChart applications={applications} />
         <EmailPerformanceChart applications={applications} />
       </div>
@@ -264,7 +264,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
       <section className="animate-fade-up">
         <div className="mb-3 flex items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-medium text-zinc-900">
               Recent applications
             </h2>
@@ -275,7 +275,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           <button
             type="button"
             onClick={() => onNavigate('applications')}
-            className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
           >
             View all →
           </button>

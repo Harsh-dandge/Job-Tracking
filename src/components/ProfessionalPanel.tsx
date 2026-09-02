@@ -77,23 +77,23 @@ export function ProfessionalPanel() {
   }
 
   return (
-    <section className="rounded-[12px] border border-zinc-200 bg-white p-5">
+    <section className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Professional controls
           </p>
-          <h2 className="mt-1 text-lg font-medium text-zinc-900">
+          <h2 className="mt-1 text-base font-medium text-zinc-900 sm:text-lg">
             Sync, reminders, and billing
           </h2>
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
+        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
           <Sparkles size={14} />
           SaaS-ready configuration
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {statusCards.map(({ icon: Icon, title, value, tone }) => {
           const toneClasses = {
             green: 'bg-emerald-50 text-emerald-700',
@@ -104,7 +104,7 @@ export function ProfessionalPanel() {
           }[tone]
 
           return (
-            <div key={title} className="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+            <div key={title} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <Icon size={16} className="text-zinc-600" />
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${toneClasses}`}>
@@ -128,7 +128,7 @@ export function ProfessionalPanel() {
                 type="checkbox"
                 checked={settings.cloudSyncEnabled}
                 onChange={(event) => update('cloudSyncEnabled', event.target.checked)}
-                className="h-4 w-4 accent-blue-600"
+                className="h-4 w-4 shrink-0 accent-blue-600"
               />
             </label>
 
@@ -174,7 +174,7 @@ export function ProfessionalPanel() {
                 type="checkbox"
                 checked={settings.reminderEnabled}
                 onChange={(event) => update('reminderEnabled', event.target.checked)}
-                className="h-4 w-4 accent-amber-600"
+                className="h-4 w-4 shrink-0 accent-amber-600"
               />
             </label>
 
@@ -199,15 +199,15 @@ export function ProfessionalPanel() {
                 type="checkbox"
                 checked={settings.gmailEnabled}
                 onChange={(event) => update('gmailEnabled', event.target.checked)}
-                className="h-4 w-4 accent-violet-600"
+                className="h-4 w-4 shrink-0 accent-violet-600"
               />
             </label>
           </div>
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3">
-        <div>
+      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-blue-900">Automation status</p>
           <p className="text-xs text-blue-700">
             {settings.cloudSyncEnabled ? 'Synced to local professional profile' : 'Sync paused'}
@@ -217,7 +217,7 @@ export function ProfessionalPanel() {
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 sm:w-auto sm:justify-start"
         >
           <CheckCircle2 size={16} />
           Save settings

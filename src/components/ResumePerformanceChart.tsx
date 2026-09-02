@@ -59,7 +59,7 @@ export function ResumePerformanceChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6">
+      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 sm:p-6">
         <h3 className="text-base font-medium text-zinc-900">
           Resume performance
         </h3>
@@ -75,9 +75,9 @@ export function ResumePerformanceChart({
   }))
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-      <div className="mb-5 flex items-start justify-between gap-3">
-        <div>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Resume A/B testing
           </p>
@@ -148,48 +148,60 @@ export function ResumePerformanceChart({
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
             Interview rate comparison
           </p>
-          <ResponsiveContainer width="100%" height={Math.max(220, radialData.length * 36)}>
-            <BarChart
-              data={data}
-              layout="vertical"
-              margin={{ top: 10, right: 24, left: 8, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" horizontal={false} />
-              <XAxis
-                type="number"
-                tick={{ fontSize: 11, fill: '#71717a' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                type="category"
-                dataKey="tag"
-                width={110}
-                tick={{ fontSize: 11, fill: '#3f3f46' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e4e4e7',
-                  borderRadius: '10px',
-                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
-                  fontSize: '12px',
-                }}
-                cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-                formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
-              />
-              <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
-                {data.map((entry, idx) => (
-                  <Cell key={idx} fill={rateColor(entry.interviewRate)} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="-mx-4 overflow-x-auto sm:mx-0 sm:overflow-visible">
+            <div className="min-w-[480px] px-4 sm:min-w-0 sm:px-0">
+              <ResponsiveContainer
+                width="100%"
+                height={Math.max(220, data.length * 36)}
+                minHeight={220}
+              >
+                <BarChart
+                  data={data}
+                  layout="vertical"
+                  margin={{ top: 10, right: 24, left: 8, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#f4f4f5"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 11, fill: '#71717a' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="tag"
+                    width={110}
+                    tick={{ fontSize: 11, fill: '#3f3f46' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e4e4e7',
+                      borderRadius: '10px',
+                      boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                      fontSize: '12px',
+                    }}
+                    cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+                    formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
+                  />
+                  <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
+                    {data.map((entry, idx) => (
+                      <Cell key={idx} fill={rateColor(entry.interviewRate)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
 
           {radialData.length > 0 && (
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {radialData.slice(0, 3).map((entry) => (
                 <div
                   key={entry.tag}

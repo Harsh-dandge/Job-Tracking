@@ -59,7 +59,7 @@ export function EmailPerformanceChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6">
+      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 sm:p-6">
         <h3 className="text-base font-medium text-zinc-900">
           Performance by email
         </h3>
@@ -69,9 +69,9 @@ export function EmailPerformanceChart({
   }
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
+    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Identity performance
           </p>
@@ -85,112 +85,124 @@ export function EmailPerformanceChart({
       </div>
 
       <div className="space-y-5">
-        <div className="overflow-x-auto rounded-xl border border-zinc-100">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50/50 text-xs font-medium uppercase text-zinc-500">
-                <th className="px-3 py-2.5 text-left">Email</th>
-                <th className="px-3 py-2.5 text-right">Applied</th>
-                <th className="px-3 py-2.5 text-right">Interviews</th>
-                <th className="px-3 py-2.5 text-right">Interview rate</th>
-                <th className="px-3 py-2.5 text-right">Offers</th>
-                <th className="px-3 py-2.5 text-right">Offer rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((stat) => (
-                <tr
-                  key={stat.email}
-                  className="border-b border-zinc-50 transition-colors last:border-b-0 hover:bg-zinc-50/60"
-                >
-                  <td className="px-3 py-3 font-medium text-zinc-900">
-                    {stat.email}
-                  </td>
-                  <td className="px-3 py-3 text-right text-zinc-600">
-                    {stat.applied}
-                  </td>
-                  <td className="px-3 py-3 text-right text-zinc-600">
-                    {stat.interviews}
-                  </td>
-                  <td className="px-3 py-3 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-zinc-100 sm:block">
-                        <div
-                          className="h-full rounded-full transition-all duration-700"
-                          style={{
-                            width: `${Math.min(stat.interviewRate, 100)}%`,
-                            background: rateColor(stat.interviewRate),
-                          }}
-                        />
-                      </div>
-                      <span
-                        className="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                        style={{
-                          color: rateColor(stat.interviewRate),
-                          background: `${rateColor(stat.interviewRate)}15`,
-                        }}
-                      >
-                        {stat.interviewRate.toFixed(1)}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-3 text-right text-zinc-600">
-                    {stat.offers}
-                  </td>
-                  <td className="px-3 py-3 text-right">
-                    <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                      {stat.offerRate.toFixed(1)}%
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="-mx-4 overflow-x-auto sm:mx-0">
+          <div className="min-w-[640px] px-4 sm:min-w-0 sm:px-0">
+            <div className="overflow-hidden rounded-xl border border-zinc-100">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-100 bg-zinc-50/50 text-xs font-medium uppercase text-zinc-500">
+                    <th className="px-3 py-2.5 text-left">Email</th>
+                    <th className="px-3 py-2.5 text-right">Applied</th>
+                    <th className="px-3 py-2.5 text-right">Interviews</th>
+                    <th className="px-3 py-2.5 text-right">Interview rate</th>
+                    <th className="px-3 py-2.5 text-right">Offers</th>
+                    <th className="px-3 py-2.5 text-right">Offer rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.map((stat) => (
+                    <tr
+                      key={stat.email}
+                      className="border-b border-zinc-50 transition-colors last:border-b-0 hover:bg-zinc-50/60"
+                    >
+                      <td className="px-3 py-3 font-medium text-zinc-900">
+                        {stat.email}
+                      </td>
+                      <td className="px-3 py-3 text-right text-zinc-600">
+                        {stat.applied}
+                      </td>
+                      <td className="px-3 py-3 text-right text-zinc-600">
+                        {stat.interviews}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-zinc-100 sm:block">
+                            <div
+                              className="h-full rounded-full transition-all duration-700"
+                              style={{
+                                width: `${Math.min(stat.interviewRate, 100)}%`,
+                                background: rateColor(stat.interviewRate),
+                              }}
+                            />
+                          </div>
+                          <span
+                            className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                            style={{
+                              color: rateColor(stat.interviewRate),
+                              background: `${rateColor(stat.interviewRate)}15`,
+                            }}
+                          >
+                            {stat.interviewRate.toFixed(1)}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-right text-zinc-600">
+                        {stat.offers}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                          {stat.offerRate.toFixed(1)}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <div className="border-t border-zinc-100 pt-4">
           <h4 className="mb-3 text-sm font-medium text-zinc-700">
             Interview rate by email
           </h4>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart
-              data={data}
-              margin={{ top: 20, right: 16, left: 0, bottom: 50 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
-              <XAxis
-                dataKey="email"
-                angle={-30}
-                textAnchor="end"
-                height={60}
-                tick={{ fontSize: 11, fill: '#71717a' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                tick={{ fontSize: 11, fill: '#71717a' }}
-                axisLine={false}
-                tickLine={false}
-                width={32}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e4e4e7',
-                  borderRadius: '10px',
-                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
-                  fontSize: '12px',
-                }}
-                cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-                formatter={(value) => `${(value as number).toFixed(1)}%`}
-              />
-              <Bar dataKey="interviewRate" radius={[6, 6, 0, 0]}>
-                {data.map((entry, idx) => (
-                  <Cell key={idx} fill={rateColor(entry.interviewRate)} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="-mx-4 overflow-x-auto sm:mx-0 sm:overflow-visible">
+            <div className="min-w-[480px] px-4 sm:min-w-0 sm:px-0">
+              <ResponsiveContainer width="100%" height={200} minHeight={200}>
+                <BarChart
+                  data={data}
+                  margin={{ top: 20, right: 16, left: 0, bottom: 50 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#f4f4f5"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="email"
+                    angle={-30}
+                    textAnchor="end"
+                    height={60}
+                    tick={{ fontSize: 11, fill: '#71717a' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#71717a' }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={32}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e4e4e7',
+                      borderRadius: '10px',
+                      boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                      fontSize: '12px',
+                    }}
+                    cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+                    formatter={(value) => `${(value as number).toFixed(1)}%`}
+                  />
+                  <Bar dataKey="interviewRate" radius={[6, 6, 0, 0]}>
+                    {data.map((entry, idx) => (
+                      <Cell key={idx} fill={rateColor(entry.interviewRate)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -46,15 +46,15 @@ export function ApplicationDetailModal({
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end overflow-y-auto bg-zinc-900/40 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-end overflow-hidden bg-zinc-900/40 backdrop-blur-sm animate-fade-in md:items-start md:overflow-y-auto">
       {/* Drawer panel */}
-      <div className="h-full w-full max-w-2xl animate-fade-up overflow-y-auto border-l border-zinc-200 bg-white shadow-2xl">
+      <div className="h-full w-full max-w-full animate-fade-up overflow-y-auto border-l border-zinc-200 bg-white shadow-2xl md:max-w-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 p-6 backdrop-blur">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3">
-                <h2 className="truncate text-xl font-semibold tracking-tight text-zinc-900">
+        <div className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 p-4 backdrop-blur sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <h2 className="truncate text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">
                   {application.jobTitle}
                 </h2>
                 <StatusBadge status={application.status} />
@@ -64,7 +64,8 @@ export function ApplicationDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+              className="shrink-0 rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+              aria-label="Close"
             >
               <X size={20} />
             </button>
@@ -72,11 +73,11 @@ export function ApplicationDetailModal({
         </div>
 
         {/* Content */}
-        <div className="space-y-8 p-6 pb-12">
+        <div className="space-y-6 p-4 pb-12 sm:space-y-8 sm:p-6">
           {/* Overview section */}
           <section className="space-y-4">
             <h3 className="font-medium text-zinc-900">Application details</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
               <div className="rounded-lg bg-zinc-50 p-4">
                 <p className="text-xs font-medium uppercase text-zinc-600">
                   Applied date
