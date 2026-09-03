@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useMemo } from 'react'
 import type { Application, View } from '../types'
-import { useApplications } from '../lib/useApplications'
+import { useApplications } from '../lib/useFirebaseApplications'
 import { ApplicationsTable } from './ApplicationsTable'
 import { KpiCard } from './KpiCard'
 import { ProfessionalPanel } from './ProfessionalPanel'

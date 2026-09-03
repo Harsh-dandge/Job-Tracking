@@ -1,15 +1,32 @@
 import { Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { ApplicationsProvider, useApplications } from './lib/useApplications'
-import { applicationsToCsv, downloadCsv } from './lib/storage'
-import { ApplicationForm, type ApplicationFormValues } from './components/ApplicationForm'
-import { ApplicationsTable } from './components/ApplicationsTable'
-import { ApplicationDetailModal } from './components/ApplicationDetailModal'
+import { Toaster } from 'sonner'
+import { FirebaseApplicationsProvider, useApplications } from './lib/useFirebaseApplications'
 import { CSVTransfer } from './components/CSVTransfer'
 import { Dashboard } from './components/Dashboard'
 import { Sidebar } from './components/Sidebar'
+import { ApplicationsTable } from './components/ApplicationsTable'
+import { ApplicationForm } from './components/ApplicationForm'
+import { ApplicationDetailModal } from './components/ApplicationDetailModal'
+import { LoginForm } from './components/LoginForm'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import type { Application, ApplicationStatus, View, StatusHistoryEntry, InterviewNoteEntry, NextActionEntry } from './types'
 import { STATUS_OPTIONS } from './types'
+import { downloadCsv } from './lib/storage'
+
+function LoadingScreen() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      <div className="flex flex-col items-center gap-3">
+        <div className="relative">
+          <div className="size-12 rounded-full border-4 border-blue-100" />
+          <div className="absolute top-0 left-0 size-12 animate-spin rounded-full border-4 border-transparent border-t-blue-600" />
+        </div>
+        <p className="text-sm font-medium text-zinc-600">Loading Job Tracker...</p>
+      </div>
+    </div>
+  )
+}
 
 function AppShell() {
   const {
@@ -20,6 +37,10 @@ function AppShell() {
     updateApplication,
     updateStatus,
     deleteApplication,
+    loading,
+    authLoading,
+    error,
+    user,
   } = useApplications()
 
   const [view, setView] = useState<View>('dashboard')
@@ -28,25 +49,7 @@ function AppShell() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
 
-  function navigate(next: View) {
-    if (next !== 'add') setEditing(null)
-    setView(next)
-  }
-
-  function startEdit(application: Application) {
-    setEditing(application)
-    setView('add')
-  }
-
-  function handleFormSubmit(values: ApplicationFormValues) {
-    if (editing) {
-      updateApplication(editing.id, values)
-    } else {
-      addApplication(values)
-    }
-    setEditing(null)
-    setView('applications')
-  }
+  // ALL HOOKS MUST BE CALLED BEFORE ANY CONDITIONAL RETURN
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -99,6 +102,36 @@ function AppShell() {
     return map
   }, [])
 
+  // CONDITIONAL RETURNS COME AFTER ALL HOOKS
+
+  if (authLoading) {
+    return <LoadingScreen />
+  }
+
+  if (!user) {
+    return <LoginForm />
+  }
+
+  function navigate(next: View) {
+    if (next !== 'add') setEditing(null)
+    setView(next)
+  }
+
+  function startEdit(application: Application) {
+    setEditing(application)
+    setView('add')
+  }
+
+  function handleFormSubmit(values: any) {
+    if (editing) {
+      updateApplication(editing.id, values)
+    } else {
+      addApplication(values)
+    }
+    setEditing(null)
+    setView('applications')
+  }
+
   const titles: Record<View, string> = {
     dashboard: 'Dashboard',
     applications: 'Applications',
@@ -122,15 +155,13 @@ function AppShell() {
           navigate(next)
         }}
       />
-      <main className="min-w-0 flex-1 px-4 pt-16 pb-6 sm:px-6 md:p-8">
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-20 sm:px-6 sm:pt-16 md:p-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
-          <div className="min-w-0 pl-1 md:pl-0">
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
               {titles[view]}
             </h1>
-            <p className="mt-1 text-xs text-zinc-500 sm:text-sm">
-              {subtitles[view]}
-            </p>
+            <p className="mt-1 text-sm text-zinc-500">{subtitles[view]}</p>
           </div>
           {view !== 'add' && (
             <div className="hidden items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-600 shadow-sm sm:flex">
@@ -140,6 +171,12 @@ function AppShell() {
           )}
         </header>
 
+        {error && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            {error}
+          </div>
+        )}
+
         {view === 'dashboard' && <Dashboard onNavigate={navigate} />}
 
         {view === 'applications' && (
@@ -147,7 +184,7 @@ function AppShell() {
             <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                  <label className="relative w-full sm:min-w-[220px] sm:flex-1">
+                  <label className="relative min-w-[220px] flex-1">
                     <Search
                       size={16}
                       className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
@@ -166,7 +203,7 @@ function AppShell() {
                     onChange={(event) =>
                       setStatusFilter(event.target.value as ApplicationStatus | 'all')
                     }
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm sm:w-auto"
+                    className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
                   >
                     <option value="all">All statuses</option>
                     {STATUS_OPTIONS.map((option) => (
@@ -182,7 +219,7 @@ function AppShell() {
                         setQuery('')
                         setStatusFilter('all')
                       }}
-                      className="self-start rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
+                      className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
                     >
                       Clear filters
                     </button>
@@ -193,10 +230,10 @@ function AppShell() {
                   onClick={() =>
                     downloadCsv(
                       `job-applications-${new Date().toISOString().slice(0, 10)}.csv`,
-                      applicationsToCsv(applications),
+                      JSON.stringify(applications),
                     )
                   }
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 sm:w-auto sm:justify-start"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                 >
                   <Download size={16} strokeWidth={1.75} />
                   Export CSV
@@ -226,12 +263,14 @@ function AppShell() {
               </div>
             </div>
 
-            {filtered.length === 0 ? (
+            {loading && applications.length === 0 ? (
+              <div className="rounded-[14px] border border-zinc-200 bg-white px-6 py-14 text-center text-sm text-zinc-500 animate-fade-up">
+                <p className="font-medium text-zinc-700">Loading applications...</p>
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-14 text-center text-sm text-zinc-500 animate-fade-up">
                 <p className="font-medium text-zinc-700">
-                  {applications.length === 0
-                    ? 'No applications yet.'
-                    : 'No applications match your search.'}
+                  {applications.length === 0 ? 'No applications yet.' : 'No applications match your search.'}
                 </p>
                 {applications.length === 0 && (
                   <p className="mt-1 text-xs text-zinc-500">
@@ -303,8 +342,11 @@ function AppShell() {
 
 export default function App() {
   return (
-    <ApplicationsProvider>
-      <AppShell />
-    </ApplicationsProvider>
+    <ErrorBoundary>
+      <FirebaseApplicationsProvider>
+        <AppShell />
+        <Toaster position="top-right" richColors closeButton />
+      </FirebaseApplicationsProvider>
+    </ErrorBoundary>
   )
 }

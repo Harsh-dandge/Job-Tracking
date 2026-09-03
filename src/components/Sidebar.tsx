@@ -1,6 +1,7 @@
 import {
   Briefcase,
   LayoutDashboard,
+  LogOut,
   Menu,
   Plus,
   Rocket,
@@ -8,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { View } from '../types'
-import { useApplications } from '../lib/useApplications'
+import { useApplications } from '../lib/useFirebaseApplications'
 
 interface SidebarProps {
   currentView: View
@@ -22,19 +23,23 @@ const NAV: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
 ]
 
 export function Sidebar({ currentView, onNavigate }: SidebarProps) {
-  const { demoCount, clearDemoData, applications } = useApplications()
+  const { applications, user, logout } = useApplications()
   const [open, setOpen] = useState(false)
 
   const activeApps = applications.filter(
     (app) => app.status === 'applied' || app.status === 'interview',
   ).length
 
+  // Close drawer on Escape
   useEffect(() => {
-    if (!open) return
-    const handle = window.setTimeout(() => setOpen(false), 0)
-    return () => window.clearTimeout(handle)
-  }, [currentView, open])
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
+  // Lock body scroll when drawer is open
   useEffect(() => {
     if (!open) return
     const previous = document.body.style.overflow
@@ -44,52 +49,57 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
     }
   }, [open])
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
   const ratio =
     applications.length === 0
       ? 0
       : Math.min((activeApps / applications.length) * 100, 100)
 
-  const NavContent = (
+  const handleNav = (next: View) => {
+    onNavigate(next)
+    setOpen(false)
+  }
+
+  const handleLogout = async () => {
+    await logout()
+    setOpen(false)
+  }
+
+  // Reusable sidebar content
+  const renderSidebarContent = (onClose?: () => void) => (
     <>
-      <div className="relative overflow-hidden border-b border-zinc-200 px-5 py-5">
+      {/* Brand header */}
+      <div className="relative border-b border-zinc-200 px-5 py-5">
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-br from-indigo-50/60 via-blue-50/40 to-transparent"
           aria-hidden
         />
-        <div className="relative flex items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-sky-500 shadow-sm">
-              <Rocket size={16} className="text-white" strokeWidth={2.25} />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-zinc-900">
-                Job Tracker <span className="brand-gradient">Pro</span>
-              </p>
-              <p className="mt-0.5 text-[11px] text-zinc-500">
-                Career pipeline dashboard
-              </p>
-            </div>
+        <div className="relative flex items-center gap-2.5">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-sky-500 shadow-sm">
+            <Rocket size={16} className="text-white" strokeWidth={2.25} />
           </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden"
-            aria-label="Close menu"
-          >
-            <X size={18} />
-          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-zinc-900">
+              Job Tracker <span className="brand-gradient">Pro</span>
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+              {user?.email ?? 'Career pipeline dashboard'}
+            </p>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+              aria-label="Close menu"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main">
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto p-3 select-none" aria-label="Main">
         <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
           Workspace
         </p>
@@ -100,8 +110,8 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
             <button
               key={item.id}
               type="button"
-              onClick={() => onNavigate(item.id)}
-              className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-all ${
+              onClick={() => handleNav(item.id)}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-all ${
                 active
                   ? 'nav-active'
                   : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'
@@ -116,6 +126,7 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
           )
         })}
 
+        {/* Stats */}
         <div className="mt-5 rounded-xl border border-zinc-200/80 bg-gradient-to-br from-blue-50/60 via-white to-indigo-50/40 p-3">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
             In motion
@@ -135,58 +146,64 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
         </div>
       </nav>
 
-      {demoCount > 0 && (
-        <div className="border-t border-zinc-200 p-4">
-          <button
-            type="button"
-            onClick={clearDemoData}
-            className="text-xs text-zinc-400 underline-offset-2 hover:text-zinc-600 hover:underline"
-          >
-            Clear demo data
-          </button>
-        </div>
-      )}
+      {/* Logout footer */}
+      <div className="border-t border-zinc-200 p-4">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
+          aria-label="Sign out"
+        >
+          <LogOut size={16} strokeWidth={1.75} />
+          Sign out
+        </button>
+      </div>
     </>
   )
 
   return (
     <>
+      {/* Hamburger - mobile only, ALWAYS clickable with high z-index */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-3 left-3 z-40 inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white/90 p-2 text-zinc-700 shadow-sm backdrop-blur transition-colors hover:bg-white md:hidden"
+        className="md:hidden fixed top-3 left-3 z-[60] flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-lg transition-colors hover:bg-zinc-50 active:bg-zinc-100"
         aria-label="Open menu"
+        style={{ WebkitTapHighlightColor: 'transparent' }}
       >
-        <Menu size={18} />
+        <Menu size={20} className="text-zinc-700" />
       </button>
 
-      <aside className="sidebar-gradient hidden w-[240px] shrink-0 flex-col border-r border-zinc-200 md:flex">
-        {NavContent}
-      </aside>
-
-      <div
-        className={`fixed inset-0 z-50 md:hidden ${
-          open ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-        aria-hidden={!open}
-      >
+      {/* Mobile overlay (z-50) */}
+      {open && (
         <div
+          className="md:hidden fixed inset-0 z-50"
           onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-zinc-900/40 backdrop-blur-sm transition-opacity duration-200 ${
-            open ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-zinc-900/40 backdrop-blur-sm" />
+        </div>
+      )}
+
+      {/* Mobile drawer (z-55, above overlay) */}
+      {open && (
         <aside
-          className={`sidebar-gradient absolute top-0 left-0 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-zinc-200 shadow-xl transition-transform duration-300 ${
-            open ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className="md:hidden fixed inset-y-0 left-0 z-[55] flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-label="Main menu"
         >
-          {NavContent}
+          {renderSidebarContent(() => setOpen(false))}
         </aside>
-      </div>
+      )}
+
+      {/* Desktop sidebar (always visible on md+) */}
+      <aside
+        className="sidebar-gradient hidden w-[240px] shrink-0 flex-col border-r border-zinc-200 md:flex"
+        role="complementary"
+      >
+        {renderSidebarContent()}
+      </aside>
     </>
   )
 }

@@ -17,7 +17,13 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
+  orderBy,
 } from 'firebase/firestore'
+import {
+  onAuthStateChanged,
+  signOut,
+  type User,
+} from 'firebase/auth'
 import { db, auth } from './firebase'
 import type { Application, ApplicationStatus } from '../types'
 
@@ -34,83 +40,161 @@ interface ApplicationsContextValue {
   deleteApplication: (id: string) => Promise<void>
   clearDemoData: () => Promise<void>
   loading: boolean
+  authLoading: boolean
   error: string | null
+  user: User | null
+  logout: () => Promise<void>
 }
 
 const ApplicationsContext = createContext<ApplicationsContextValue | null>(null)
 
+function isPermissionError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false
+  const msg = err.message.toLowerCase()
+  return msg.includes('permission') || msg.includes('insufficient')
+}
+
+function isIndexError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false
+  const msg = err.message.toLowerCase()
+  return msg.includes('index') || msg.includes('requires an index')
+}
+
 export function FirebaseApplicationsProvider({ children }: { children: ReactNode }) {
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
+  const [authLoading, setAuthLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [user, setUser] = useState<User | null>(null)
 
-  const currentUser = auth.currentUser
-
-  // Set up real-time listener
+  // Listen to auth state changes
   useEffect(() => {
-    if (!currentUser) {
+    let mounted = true
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (nextUser) => {
+        if (!mounted) return
+        setUser(nextUser)
+        setAuthLoading(false)
+      },
+      (authError) => {
+        if (!mounted) return
+        console.error('[Auth] state change error:', authError)
+        setError(authError instanceof Error ? authError.message : 'Auth error')
+        setAuthLoading(false)
+      },
+    )
+    return () => {
+      mounted = false
+      unsubscribe()
+    }
+  }, [])
+
+  // Listen to applications when user changes
+  useEffect(() => {
+    if (!user) {
       setApplications([])
       setLoading(false)
       return
     }
 
+    const userId = user.uid
     setLoading(true)
-    const q = query(
+
+    // Primary query: where + orderBy (requires composite index)
+    const primaryQuery = query(
       collection(db, 'applications'),
-      where('userId', '==', currentUser.uid),
+      where('userId', '==', userId),
+      orderBy('updatedAt', 'desc'),
     )
 
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        const apps = snapshot.docs
-          .map((doc) => ({
+    // Fallback query: where only (no composite index needed)
+    const fallbackQuery = query(
+      collection(db, 'applications'),
+      where('userId', '==', userId),
+    )
+
+    let activeUnsubscribe: (() => void) | null = null
+    let usingFallback = false
+
+    const setupSnapshot = (
+      q: typeof primaryQuery,
+      applySort: boolean,
+    ): (() => void) => {
+      return onSnapshot(
+        q,
+        (snapshot) => {
+          const apps = snapshot.docs.map((doc) => ({
             ...doc.data(),
             id: doc.id,
-          }))
-          .sort(
-            (a, b) => {
-              const aDate = (a as unknown as Record<string, unknown>).updatedAt as string
-              const bDate = (b as unknown as Record<string, unknown>).updatedAt as string
-              return new Date(bDate).getTime() - new Date(aDate).getTime()
-            },
-          ) as Application[]
-        setApplications(apps)
-        setError(null)
-        setLoading(false)
-      },
-      (err) => {
-        setError(err instanceof Error ? err.message : 'Error loading applications')
-        setLoading(false)
-      },
-    )
+          })) as Application[]
+          if (applySort) {
+            apps.sort(
+              (a, b) =>
+                new Date(b.updatedAt).getTime() -
+                new Date(a.updatedAt).getTime(),
+            )
+          }
+          setApplications(apps)
+          setError(null)
+          setLoading(false)
+        },
+        (err) => {
+          console.error('[Firestore] snapshot error:', err)
+          if (!usingFallback && isIndexError(err)) {
+            console.warn(
+              '[Firestore] Composite index missing — falling back to client-side sort',
+            )
+            usingFallback = true
+            activeUnsubscribe = setupSnapshot(fallbackQuery, true)
+            return
+          }
+          if (isPermissionError(err)) {
+            setError(
+              'Permission denied. Check Firestore security rules for the applications collection.',
+            )
+          } else {
+            setError(
+              err instanceof Error ? err.message : 'Error loading applications',
+            )
+          }
+          setApplications([])
+          setLoading(false)
+        },
+      )
+    }
 
-    return unsubscribe
-  }, [currentUser])
+    activeUnsubscribe = setupSnapshot(primaryQuery, false)
+
+    return () => {
+      if (activeUnsubscribe) activeUnsubscribe()
+    }
+  }, [user])
 
   const addApplication = useCallback(
     async (input: ApplicationInput) => {
-      if (!currentUser) throw new Error('User not authenticated')
+      if (!user) throw new Error('User not authenticated')
       try {
         const now = new Date().toISOString()
         await addDoc(collection(db, 'applications'), {
           ...input,
-          userId: currentUser.uid,
+          userId: user.uid,
           createdAt: now,
           updatedAt: now,
         })
       } catch (err) {
+        console.error('[Firestore] addApplication error:', err)
         const message = err instanceof Error ? err.message : 'Error adding application'
         setError(message)
         throw err
       }
     },
-    [currentUser],
+    [user],
   )
 
   const updateApplication = useCallback(
     async (id: string, input: ApplicationInput) => {
-      if (!currentUser) throw new Error('User not authenticated')
+      if (!user) throw new Error('User not authenticated')
       try {
         const now = new Date().toISOString()
         await updateDoc(doc(db, 'applications', id), {
@@ -118,17 +202,18 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
           updatedAt: now,
         })
       } catch (err) {
+        console.error('[Firestore] updateApplication error:', err)
         const message = err instanceof Error ? err.message : 'Error updating application'
         setError(message)
         throw err
       }
     },
-    [currentUser],
+    [user],
   )
 
   const updateStatus = useCallback(
     async (id: string, status: ApplicationStatus) => {
-      if (!currentUser) throw new Error('User not authenticated')
+      if (!user) throw new Error('User not authenticated')
       try {
         const now = new Date().toISOString()
         await updateDoc(doc(db, 'applications', id), {
@@ -136,31 +221,42 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
           updatedAt: now,
         })
       } catch (err) {
+        console.error('[Firestore] updateStatus error:', err)
         const message = err instanceof Error ? err.message : 'Error updating status'
         setError(message)
         throw err
       }
     },
-    [currentUser],
+    [user],
   )
 
   const deleteApplication = useCallback(
     async (id: string) => {
-      if (!currentUser) throw new Error('User not authenticated')
+      if (!user) throw new Error('User not authenticated')
       try {
         await deleteDoc(doc(db, 'applications', id))
       } catch (err) {
+        console.error('[Firestore] deleteApplication error:', err)
         const message = err instanceof Error ? err.message : 'Error deleting application'
         setError(message)
         throw err
       }
     },
-    [currentUser],
+    [user],
   )
 
   const clearDemoData = useCallback(async () => {
-    // Not needed for Firebase version, but kept for compatibility
     return Promise.resolve()
+  }, [])
+
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth)
+    } catch (err) {
+      console.error('[Auth] signOut error:', err)
+      const message = err instanceof Error ? err.message : 'Error signing out'
+      setError(message)
+    }
   }, [])
 
   const emails = useMemo(() => {
@@ -189,7 +285,10 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
       deleteApplication,
       clearDemoData,
       loading,
+      authLoading,
       error,
+      user,
+      logout,
     }),
     [
       applications,
@@ -201,7 +300,10 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
       deleteApplication,
       clearDemoData,
       loading,
+      authLoading,
       error,
+      user,
+      logout,
     ],
   )
 
@@ -211,7 +313,7 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
 export function useApplications(): ApplicationsContextValue {
   const ctx = useContext(ApplicationsContext)
   if (!ctx) {
-    throw new Error('useApplications must be used within ApplicationsProvider')
+    throw new Error('useApplications must be used within FirebaseApplicationsProvider')
   }
   return ctx
 }
