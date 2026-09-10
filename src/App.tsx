@@ -122,14 +122,18 @@ function AppShell() {
     setView('add')
   }
 
-  function handleFormSubmit(values: any) {
-    if (editing) {
-      updateApplication(editing.id, values)
-    } else {
-      addApplication(values)
+  async function handleFormSubmit(values: any) {
+    try {
+      if (editing) {
+        await updateApplication(editing.id, values)
+      } else {
+        await addApplication(values)
+      }
+      setEditing(null)
+      setView('applications')
+    } catch {
+      // Error is already set in the provider's state and displayed in the UI
     }
-    setEditing(null)
-    setView('applications')
   }
 
   const titles: Record<View, string> = {

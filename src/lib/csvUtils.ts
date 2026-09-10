@@ -86,15 +86,15 @@ export async function importApplicationsFromCSV(
           const app: Partial<Application> = {
             company: values[headerMap['company']] || '',
             jobTitle: values[headerMap['job title']] || '',
-            jobId: values[headerMap['job id']] || undefined,
+            jobId: values[headerMap['job id']] || '',
             appliedDate: values[headerMap['applied date']] || '',
             emailUsed: values[headerMap['email used']] || '',
             resumeTag: values[headerMap['resume tag']] || '',
             hasReferral:
               values[headerMap['referral']]?.toLowerCase() === 'yes' || false,
-            referrerName: values[headerMap['referrer name']] || undefined,
+            referrerName: values[headerMap['referrer name']] || '',
             status: (values[headerMap['status']] || 'applied') as any,
-            notes: values[headerMap['notes']] || undefined,
+            notes: values[headerMap['notes']] || '',
           }
 
           if (app.company && app.jobTitle && app.appliedDate && app.emailUsed && app.resumeTag) {

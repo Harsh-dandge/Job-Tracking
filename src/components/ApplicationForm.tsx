@@ -53,20 +53,20 @@ function fromApplication(app: Application): ApplicationFormValues {
 }
 
 function normalize(values: ApplicationFormValues): ApplicationFormValues {
-  const jobId = values.jobId?.trim()
-  const referrerName = values.referrerName?.trim()
-  const notes = values.notes?.trim()
+  const jobId = values.jobId?.trim() ?? ''
+  const referrerName = values.referrerName?.trim() ?? ''
+  const notes = values.notes?.trim() ?? ''
   return {
     company: values.company.trim(),
     jobTitle: values.jobTitle.trim(),
-    jobId: jobId || undefined,
+    jobId: jobId || '',
     appliedDate: values.appliedDate,
     emailUsed: values.emailUsed.trim(),
     resumeTag: values.resumeTag.trim(),
     hasReferral: values.hasReferral,
-    referrerName: values.hasReferral && referrerName ? referrerName : undefined,
+    referrerName: values.hasReferral && referrerName ? referrerName : '',
     status: values.status,
-    notes: notes || undefined,
+    notes: notes || '',
   }
 }
 
