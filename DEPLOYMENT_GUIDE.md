@@ -22,18 +22,13 @@
 10. Click **Create**
 
 ### Step 3: Set Firestore Rules
-In Firestore → **Rules** tab, replace with:
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth.uid == userId;
-    }
-  }
-}
-```
-Click **Publish**.
+In Firestore → **Rules** tab, replace with the contents of [`firestore.rules`](firestore.rules) in the repo root (or deploy it with `firebase deploy --only firestore:rules`). The rules verify that:
+
+- The authenticated user owns every parent application.
+- The authenticated user owns every stage document.
+- The stage subcollection rules also validate the parent application ownership at read, create, update, and delete time.
+
+This prevents cross-user reads and writes even if a stage document is missing the correct `userId`. Click **Publish** after updating the rules.
 
 ---
 

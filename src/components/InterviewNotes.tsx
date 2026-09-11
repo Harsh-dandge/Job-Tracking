@@ -7,8 +7,8 @@ import { formatDistanceToNow } from 'date-fns'
 interface InterviewNotesProps {
   applicationId: string
   notes: InterviewNoteEntry[]
-  onAddNote: (note: Omit<InterviewNoteEntry, 'applicationId'>) => Promise<void>
-  onDeleteNote: (noteId: number) => Promise<void>
+  onAddNote: (note: Omit<InterviewNoteEntry, 'applicationId' | 'id'>) => Promise<void>
+  onDeleteNote: (noteId: string) => Promise<void>
   isLoading?: boolean
 }
 
@@ -34,12 +34,11 @@ export function InterviewNotes({
   const [selectedTemplate, setSelectedTemplate] = useState<InterviewTemplate>(
     'general',
   )
-  void applicationId
   const [interviewerName, setInterviewerName] = useState('')
   const [rating, setRating] = useState<number>(3)
   const [content, setContent] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState<number | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -64,7 +63,7 @@ export function InterviewNotes({
     }
   }
 
-  const handleDelete = async (noteId: number) => {
+  const handleDelete = async (noteId: string) => {
     setIsSubmitting(true)
     try {
       await onDeleteNote(noteId)
@@ -191,9 +190,9 @@ export function InterviewNotes({
         {sorted.length === 0 ? (
           <p className="text-sm text-zinc-500">No interview notes yet</p>
         ) : (
-          sorted.map((note) => (
+          sorted.map((note, index) => (
             <div
-              key={note.id}
+              key={note.id ?? `legacy-${applicationId}-${note.date}-${index}`}
               className="rounded-lg border border-zinc-200 bg-white p-3"
             >
               <div className="mb-2 flex items-start justify-between gap-2">
@@ -231,16 +230,17 @@ export function InterviewNotes({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPendingDelete(note.id || null)}
+                  onClick={() => note.id && setPendingDelete(note.id)}
                   className="rounded-md p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
                   aria-label="Delete note"
+                  disabled={!note.id}
                 >
                   <Trash2 size={16} />
                 </button>
               </div>
               <p className="text-sm text-zinc-700">{note.notes}</p>
 
-              {pendingDelete === note.id && (
+              {note.id && pendingDelete === note.id && (
                 <div className="mt-2 flex justify-end gap-2 border-t border-zinc-200 pt-2">
                   <button
                     type="button"
@@ -251,8 +251,8 @@ export function InterviewNotes({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(note.id!)}
-                    disabled={isSubmitting}
+                    onClick={() => note.id && handleDelete(note.id)}
+                    disabled={isSubmitting || !note.id}
                     className="text-xs text-red-600 hover:text-red-700"
                   >
                     {isSubmitting ? 'Deleting...' : 'Confirm delete'}

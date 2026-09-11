@@ -9,6 +9,8 @@ import type {
 } from '../types'
 import type { ApplicationFormValues } from '../components/ApplicationForm'
 
+type ApplicationInput = Omit<Application, 'id' | 'createdAt' | 'updatedAt'>
+
 export function useDexieApplications() {
   const [applications, setApplications] = useState<Application[]>([])
   const [statusHistories, setStatusHistories] = useState<
@@ -75,24 +77,24 @@ export function useDexieApplications() {
   const resumeTags = Array.from(new Set(applications.map((app) => app.resumeTag)))
 
   const addApplication = useCallback(
-    async (values: ApplicationFormValues) => {
+    async (input: ApplicationInput) => {
       const id = `app_${Date.now()}_${Math.random()}`
       const now = new Date().toISOString()
 
       const app: Application = {
         id,
-        company: values.company,
-        jobTitle: values.jobTitle,
-        jobId: values.jobId,
-        jobDescription: values.jobDescription,
-        appliedDate: values.appliedDate,
-        emailUsed: values.emailUsed,
-        resumeTag: values.resumeTag,
-        hasReferral: values.hasReferral,
-        referrerName: values.referrerName,
-        referrerContact: values.referrerContact,
-        status: 'applied',
-        notes: values.notes,
+        company: input.company,
+        jobTitle: input.jobTitle,
+        jobId: input.jobId,
+        jobDescription: input.jobDescription,
+        appliedDate: input.appliedDate,
+        emailUsed: input.emailUsed,
+        resumeTag: input.resumeTag,
+        hasReferral: input.hasReferral,
+        referrerName: input.referrerName,
+        referrerContact: input.referrerContact,
+        status: input.status || 'applied',
+        notes: input.notes,
         createdAt: now,
         updatedAt: now,
       }
@@ -102,7 +104,7 @@ export function useDexieApplications() {
       // Create initial status history
       await db.statusHistory.add({
         applicationId: id,
-        status: 'applied',
+        status: app.status,
         note: 'Application created',
         changedAt: now,
       })
@@ -113,25 +115,24 @@ export function useDexieApplications() {
   )
 
   const updateApplication = useCallback(
-    async (id: string, values: ApplicationFormValues) => {
+    async (id: string, input: ApplicationInput) => {
       const now = new Date().toISOString()
+      const previous = applications.find((app) => app.id === id)
       const updated: Application = {
         id,
-        company: values.company,
-        jobTitle: values.jobTitle,
-        jobId: values.jobId,
-        jobDescription: values.jobDescription,
-        appliedDate: values.appliedDate,
-        emailUsed: values.emailUsed,
-        resumeTag: values.resumeTag,
-        hasReferral: values.hasReferral,
-        referrerName: values.referrerName,
-        referrerContact: values.referrerContact,
-        status: (
-          applications.find((app) => app.id === id)?.status || 'applied'
-        ) as ApplicationStatus,
-        notes: values.notes,
-        createdAt: applications.find((app) => app.id === id)?.createdAt || now,
+        company: input.company,
+        jobTitle: input.jobTitle,
+        jobId: input.jobId,
+        jobDescription: input.jobDescription,
+        appliedDate: input.appliedDate,
+        emailUsed: input.emailUsed,
+        resumeTag: input.resumeTag,
+        hasReferral: input.hasReferral,
+        referrerName: input.referrerName,
+        referrerContact: input.referrerContact,
+        status: previous?.status || 'applied',
+        notes: input.notes,
+        createdAt: previous?.createdAt || now,
         updatedAt: now,
       }
 
@@ -203,12 +204,12 @@ export function useDexieApplications() {
   }, [])
 
   const addInterviewNote = useCallback(
-    async (applicationId: string, note: InterviewNoteEntry) => {
-      const result = await db.interviewNotes.add(note as any)
+    async (applicationId: string, note: Omit<InterviewNoteEntry, 'id'>) => {
+      const result = await db.interviewNotes.add({ ...note, applicationId } as any)
       setInterviewNotes((prev) => {
         const next = new Map(prev)
         const notes = next.get(applicationId) || []
-        next.set(applicationId, [...notes, { ...note, id: result }])
+        next.set(applicationId, [...notes, { ...note, applicationId, id: String(result) }])
         return next
       })
     },
@@ -216,8 +217,8 @@ export function useDexieApplications() {
   )
 
   const updateInterviewNote = useCallback(
-    async (noteId: number, updates: Partial<InterviewNoteEntry>) => {
-      await db.interviewNotes.update(noteId, updates)
+    async (noteId: string, updates: Partial<InterviewNoteEntry>) => {
+      await db.interviewNotes.update(Number(noteId), updates)
       // Reload all notes
       const notes = await db.interviewNotes.toArray()
       const notesMap = new Map<string, InterviewNoteEntry[]>()
@@ -232,8 +233,8 @@ export function useDexieApplications() {
     [],
   )
 
-  const deleteInterviewNote = useCallback(async (noteId: number) => {
-    await db.interviewNotes.delete(noteId)
+  const deleteInterviewNote = useCallback(async (noteId: string) => {
+    await db.interviewNotes.delete(Number(noteId))
     // Reload all notes
     const notes = await db.interviewNotes.toArray()
     const notesMap = new Map<string, InterviewNoteEntry[]>()
@@ -247,12 +248,12 @@ export function useDexieApplications() {
   }, [])
 
   const addNextAction = useCallback(
-    async (applicationId: string, action: NextActionEntry) => {
-      const result = await db.nextActions.add(action as any)
+    async (applicationId: string, action: Omit<NextActionEntry, 'id'>) => {
+      const result = await db.nextActions.add({ ...action, applicationId } as any)
       setNextActions((prev) => {
         const next = new Map(prev)
         const actions = next.get(applicationId) || []
-        next.set(applicationId, [...actions, { ...action, id: result }])
+        next.set(applicationId, [...actions, { ...action, applicationId, id: String(result) }])
         return next
       })
     },
@@ -260,8 +261,8 @@ export function useDexieApplications() {
   )
 
   const updateNextAction = useCallback(
-    async (actionId: number, updates: Partial<NextActionEntry>) => {
-      await db.nextActions.update(actionId, updates)
+    async (actionId: string, updates: Partial<NextActionEntry>) => {
+      await db.nextActions.update(Number(actionId), updates)
       // Reload all actions
       const actions = await db.nextActions.toArray()
       const actionsMap = new Map<string, NextActionEntry[]>()
@@ -276,8 +277,8 @@ export function useDexieApplications() {
     [],
   )
 
-  const deleteNextAction = useCallback(async (actionId: number) => {
-    await db.nextActions.delete(actionId)
+  const deleteNextAction = useCallback(async (actionId: string) => {
+    await db.nextActions.delete(Number(actionId))
     // Reload all actions
     const actions = await db.nextActions.toArray()
     const actionsMap = new Map<string, NextActionEntry[]>()

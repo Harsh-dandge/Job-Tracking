@@ -26,7 +26,7 @@ export interface Application {
 }
 
 export interface StatusHistoryEntry {
-  id?: number
+  id?: string
   applicationId: string
   status: ApplicationStatus
   note?: string
@@ -34,7 +34,7 @@ export interface StatusHistoryEntry {
 }
 
 export interface InterviewNoteEntry {
-  id?: number
+  id?: string
   applicationId: string
   interviewerName?: string
   rating?: number
@@ -45,7 +45,7 @@ export interface InterviewNoteEntry {
 }
 
 export interface NextActionEntry {
-  id?: number
+  id?: string
   applicationId: string
   actionType: 'follow-up' | 'interview-prep' | 'other'
   description?: string

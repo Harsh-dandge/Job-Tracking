@@ -10,9 +10,9 @@ import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationDetailModal } from './components/ApplicationDetailModal'
 import { LoginForm } from './components/LoginForm'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import type { Application, ApplicationStatus, View, StatusHistoryEntry, InterviewNoteEntry, NextActionEntry } from './types'
+import type { Application, ApplicationStatus, View } from './types'
 import { STATUS_OPTIONS } from './types'
-import { downloadCsv } from './lib/storage'
+import { exportApplicationsToCSV } from './lib/csvUtils'
 
 function LoadingScreen() {
   return (
@@ -31,12 +31,20 @@ function LoadingScreen() {
 function AppShell() {
   const {
     applications,
+    statusHistories,
+    interviewNotes,
+    nextActions,
     emails,
     resumeTags,
     addApplication,
     updateApplication,
     updateStatus,
     deleteApplication,
+    addInterviewNote,
+    deleteInterviewNote,
+    addNextAction,
+    updateNextAction,
+    deleteNextAction,
     loading,
     authLoading,
     error,
@@ -65,42 +73,10 @@ function AppShell() {
       .sort((a, b) => b.appliedDate.localeCompare(a.appliedDate))
   }, [applications, query, statusFilter])
 
-  const statusHistoryMap = useMemo(() => {
-    const map = new Map<string, StatusHistoryEntry[]>()
-    applications.forEach((app) => {
-      map.set(app.id, [
-        {
-          applicationId: app.id,
-          status: app.status,
-          note: 'Current stage',
-          changedAt: app.updatedAt || app.createdAt,
-        },
-      ])
-    })
-    return map
-  }, [applications])
-
-  const interviewNotesMap = useMemo(() => {
-    const map = new Map<string, InterviewNoteEntry[]>()
-    applications.forEach((app) => {
-      if (app.notes) {
-        map.set(app.id, [
-          {
-            applicationId: app.id,
-            notes: app.notes,
-            date: app.updatedAt || app.createdAt,
-            template: 'general',
-          },
-        ])
-      }
-    })
-    return map
-  }, [applications])
-
-  const nextActionsMap = useMemo(() => {
-    const map = new Map<string, NextActionEntry[]>()
-    return map
-  }, [])
+  // Stage data comes from Firestore via the provider
+  const statusHistoryMap = statusHistories
+  const interviewNotesMap = interviewNotes
+  const nextActionsMap = nextActions
 
   // CONDITIONAL RETURNS COME AFTER ALL HOOKS
 
@@ -231,12 +207,7 @@ function AppShell() {
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    downloadCsv(
-                      `job-applications-${new Date().toISOString().slice(0, 10)}.csv`,
-                      JSON.stringify(applications),
-                    )
-                  }
+                  onClick={() => exportApplicationsToCSV(applications)}
                   className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                 >
                   <Download size={16} strokeWidth={1.75} />
@@ -249,7 +220,7 @@ function AppShell() {
                   onImport={async (imported) => {
                     for (const item of imported) {
                       if (!item.company || !item.jobTitle || !item.emailUsed || !item.resumeTag) continue
-                      addApplication({
+                      await addApplication({
                         company: item.company,
                         jobTitle: item.jobTitle,
                         jobId: item.jobId ?? '',
@@ -317,27 +288,24 @@ function AppShell() {
           interviewNotes={interviewNotesMap.get(selectedApplication.id) ?? []}
           nextActions={nextActionsMap.get(selectedApplication.id) ?? []}
           onClose={() => setSelectedApplication(null)}
-          onUpdateStatus={async (status, note) => {
-            updateStatus(selectedApplication.id, status)
-            if (note) {
-              // stage 2 detail tracking can be extended later with a real data store
-            }
-          }}
-          onAddInterviewNote={async () => {
-            return
-          }}
-          onDeleteInterviewNote={async () => {
-            return
-          }}
-          onAddNextAction={async () => {
-            return
-          }}
-          onUpdateNextAction={async () => {
-            return
-          }}
-          onDeleteNextAction={async () => {
-            return
-          }}
+          onUpdateStatus={(status, note) =>
+            updateStatus(selectedApplication.id, status, note)
+          }
+          onAddInterviewNote={(note) =>
+            addInterviewNote(selectedApplication.id, note)
+          }
+          onDeleteInterviewNote={(noteId) =>
+            deleteInterviewNote(selectedApplication.id, noteId)
+          }
+          onAddNextAction={(action) =>
+            addNextAction(selectedApplication.id, action)
+          }
+          onUpdateNextAction={(actionId, updates) =>
+            updateNextAction(selectedApplication.id, actionId, updates)
+          }
+          onDeleteNextAction={(actionId) =>
+            deleteNextAction(selectedApplication.id, actionId)
+          }
         />
       )}
     </div>

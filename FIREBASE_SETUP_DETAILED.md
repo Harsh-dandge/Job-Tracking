@@ -100,19 +100,11 @@ Click **Continue to console**
 
 ### Step 10: Update Firestore Rules
 1. In Firestore, click the **Rules** tab
-2. Delete all the text and replace with this:
+2. Delete all the text and replace with the tightened rules from [`firestore.rules`](firestore.rules) in the repo root, or deploy them with `firebase deploy --only firestore:rules`.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /applications/{document=**} {
-      allow read, write: if request.auth.uid == resource.data.userId;
-      allow create: if request.auth.uid != null;
-    }
-  }
-}
-```
+These rules enforce:
+- Only the authenticated user can read, update, or delete their own application and stage documents.
+- Create rules also verify that the incoming document's `userId` matches the caller **and** that the parent application belongs to the same user. Status-history creates use `getAfter()` so the initial application + status write can succeed atomically.
 
 3. Click **Publish**
 

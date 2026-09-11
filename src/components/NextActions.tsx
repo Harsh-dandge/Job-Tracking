@@ -7,9 +7,9 @@ import { formatDistanceToNow, isPast, parseISO } from 'date-fns'
 interface NextActionsProps {
   applicationId: string
   actions: NextActionEntry[]
-  onAddAction: (action: Omit<NextActionEntry, 'applicationId'>) => Promise<void>
-  onUpdateAction: (actionId: number, updates: Partial<NextActionEntry>) => Promise<void>
-  onDeleteAction: (actionId: number) => Promise<void>
+  onAddAction: (action: Omit<NextActionEntry, 'applicationId' | 'id'>) => Promise<void>
+  onUpdateAction: (actionId: string, updates: Partial<NextActionEntry>) => Promise<void>
+  onDeleteAction: (actionId: string) => Promise<void>
   isLoading?: boolean
 }
 
@@ -24,10 +24,9 @@ export function NextActions({
   const [showForm, setShowForm] = useState(false)
   const [actionType, setActionType] = useState<string>('follow-up')
   const [description, setDescription] = useState('')
-  void applicationId
   const [dueDate, setDueDate] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState<number | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,9 +50,10 @@ export function NextActions({
   }
 
   const handleToggle = async (action: NextActionEntry) => {
+    if (!action.id) return
     setIsSubmitting(true)
     try {
-      await onUpdateAction(action.id!, {
+      await onUpdateAction(action.id, {
         completed: !action.completed,
         completedDate: !action.completed ? new Date().toISOString() : undefined,
       })
@@ -62,7 +62,7 @@ export function NextActions({
     }
   }
 
-  const handleDelete = async (actionId: number) => {
+  const handleDelete = async (actionId: string) => {
     setIsSubmitting(true)
     try {
       await onDeleteAction(actionId)
@@ -166,11 +166,12 @@ export function NextActions({
       {upcoming.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium uppercase text-zinc-600">Upcoming</p>
-          {upcoming.map((action) => {
+          {upcoming.map((action, index) => {
             const isOverdue = isPast(parseISO(action.dueDate))
+            const actionKey = action.id ?? `legacy-${applicationId}-${action.dueDate}-${index}`
             return (
               <div
-                key={action.id}
+                key={actionKey}
                 className={`rounded-lg border p-3 ${
                   isOverdue
                     ? 'border-red-200 bg-red-50'
@@ -225,14 +226,15 @@ export function NextActions({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setPendingDelete(action.id || null)}
+                    onClick={() => action.id && setPendingDelete(action.id)}
                     className="rounded-md p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                    disabled={!action.id}
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
 
-                {pendingDelete === action.id && (
+                {action.id && pendingDelete === action.id && (
                   <div className="mt-2 flex justify-end gap-2 border-t border-current border-opacity-20 pt-2">
                     <button
                       type="button"
@@ -243,8 +245,8 @@ export function NextActions({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(action.id!)}
-                      disabled={isSubmitting}
+                      onClick={() => action.id && handleDelete(action.id)}
+                      disabled={isSubmitting || !action.id}
                       className="text-xs text-red-600 hover:text-red-700"
                     >
                       {isSubmitting ? 'Deleting...' : 'Delete'}
@@ -261,9 +263,9 @@ export function NextActions({
       {completed.length > 0 && (
         <div className="space-y-2 opacity-60">
           <p className="text-xs font-medium uppercase text-zinc-600">Completed</p>
-          {completed.slice(0, 3).map((action) => (
+          {completed.slice(0, 3).map((action, index) => (
             <div
-              key={action.id}
+              key={action.id ?? `legacy-${applicationId}-done-${index}`}
               className="rounded-lg border border-zinc-200 bg-zinc-50 p-3"
             >
               <div className="flex items-start justify-between gap-2">

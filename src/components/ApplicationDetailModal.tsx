@@ -19,11 +19,11 @@ interface ApplicationDetailModalProps {
   nextActions: NextActionEntry[]
   onClose: () => void
   onUpdateStatus: (status: ApplicationStatus, note?: string) => Promise<void>
-  onAddInterviewNote: (note: Omit<InterviewNoteEntry, 'applicationId'>) => Promise<void>
-  onDeleteInterviewNote: (noteId: number) => Promise<void>
-  onAddNextAction: (action: Omit<NextActionEntry, 'applicationId'>) => Promise<void>
-  onUpdateNextAction: (actionId: number, updates: Partial<NextActionEntry>) => Promise<void>
-  onDeleteNextAction: (actionId: number) => Promise<void>
+  onAddInterviewNote: (note: Omit<InterviewNoteEntry, 'applicationId' | 'id'>) => Promise<void>
+  onDeleteInterviewNote: (noteId: string) => Promise<void>
+  onAddNextAction: (action: Omit<NextActionEntry, 'applicationId' | 'id'>) => Promise<void>
+  onUpdateNextAction: (actionId: string, updates: Partial<NextActionEntry>) => Promise<void>
+  onDeleteNextAction: (actionId: string) => Promise<void>
   isLoading?: boolean
 }
 
