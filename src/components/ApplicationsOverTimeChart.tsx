@@ -8,6 +8,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import type { Application } from '../types'
+import { useTheme } from '../lib/ThemeContext'
 
 interface ApplicationsOverTimeChartProps {
   applications: Application[]
@@ -22,6 +23,11 @@ function formatShortDate(value: string): string {
 export function ApplicationsOverTimeChart({
   applications,
 }: ApplicationsOverTimeChartProps) {
+  const { theme } = useTheme()
+  const chartTheme = theme === "dark"
+    ? { grid: "#27272a", tick: "#a1a1aa", tooltipBg: "#18181b", tooltipBorder: "#3f3f46", cursor: "rgba(255,255,255,0.06)" }
+    : { grid: "#f4f4f5", tick: "#71717a", tooltipBg: "#ffffff", tooltipBorder: "#e4e4e7", cursor: "rgba(0,0,0,0.04)" }
+
   if (applications.length === 0) {
     return (
       <div className="rounded-[14px] border border-zinc-200/80 bg-white p-6">
@@ -139,17 +145,17 @@ export function ApplicationsOverTimeChart({
                 <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: chartTheme.tick }}
               axisLine={false}
               tickLine={false}
               minTickGap={16}
               padding={{ left: 10, right: 10 }}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: chartTheme.tick }}
               axisLine={false}
               tickLine={false}
               width={36}
@@ -157,13 +163,13 @@ export function ApplicationsOverTimeChart({
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #e4e4e7',
+                backgroundColor: chartTheme.tooltipBg,
+                border: `1px solid ${chartTheme.tooltipBorder}`,
                 borderRadius: '10px',
                 boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
                 fontSize: '12px',
               }}
-              cursor={{ stroke: '#a1a1aa', strokeDasharray: '3 3' }}
+              cursor={{ stroke: chartTheme.tick, strokeDasharray: '3 3' }}
             />
             <Area
               type="monotone"

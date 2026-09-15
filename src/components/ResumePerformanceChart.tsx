@@ -9,6 +9,7 @@ import {
   Cell,
 } from 'recharts'
 import type { Application } from '../types'
+import { useTheme } from '../lib/ThemeContext'
 
 interface ResumePerformanceChartProps {
   applications: Application[]
@@ -23,6 +24,11 @@ function rateColor(rate: number): string {
 export function ResumePerformanceChart({
   applications,
 }: ResumePerformanceChartProps) {
+  const { theme } = useTheme()
+  const chartTheme = theme === "dark"
+    ? { grid: "#27272a", tick: "#a1a1aa", tooltipBg: "#18181b", tooltipBorder: "#3f3f46", cursor: "rgba(255,255,255,0.06)" }
+    : { grid: "#f4f4f5", tick: "#71717a", tooltipBg: "#ffffff", tooltipBorder: "#e4e4e7", cursor: "rgba(0,0,0,0.04)" }
+
   const resumeStats = new Map<
     string,
     {
@@ -163,12 +169,12 @@ export function ResumePerformanceChart({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#f4f4f5"
+                  stroke={chartTheme.grid}
                   horizontal={false}
                 />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: '#71717a' }}
+                  tick={{ fontSize: 11, fill: chartTheme.tick }}
                   axisLine={false}
                   tickLine={false}
                   unit="%"
@@ -177,19 +183,19 @@ export function ResumePerformanceChart({
                   type="category"
                   dataKey="tag"
                   width={90}
-                  tick={{ fontSize: 11, fill: '#3f3f46' }}
+                  tick={{ fontSize: 11, fill: chartTheme.tick }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e4e4e7',
+                    backgroundColor: chartTheme.tooltipBg,
+                    border: `1px solid ${chartTheme.tooltipBorder}`,
                     borderRadius: '10px',
                     boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
                     fontSize: '12px',
                   }}
-                  cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+                  cursor={{ fill: chartTheme.cursor }}
                   formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
                 />
                 <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
