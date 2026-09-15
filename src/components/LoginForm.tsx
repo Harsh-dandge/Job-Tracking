@@ -44,34 +44,34 @@ export function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full border border-zinc-200">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+      <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full border border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800">
         <div className="flex justify-center mb-6">
           <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-3 rounded-xl shadow-lg">
             <Lock className="w-6 h-6 text-white" />
           </div>
         </div>
 
-        <h2 className="text-3xl font-bold mb-2 text-center text-zinc-900">
+        <h2 className="text-3xl font-bold mb-2 text-center text-zinc-900 dark:text-zinc-100">
           Job Tracker
         </h2>
-        <p className="text-center text-zinc-600 mb-6">
+        <p className="text-center text-zinc-600 mb-6 dark:text-zinc-400">
           {isSignup ? 'Create your account' : 'Welcome back'}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-2">
+            <label className="block text-sm font-medium text-zinc-700 mb-2 dark:text-zinc-300">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 dark:text-zinc-500" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow"
+                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow bg-white dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:ring-blue-400"
                 required
                 disabled={loading}
                 autoComplete="email"
@@ -80,17 +80,17 @@ export function LoginForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-2">
+            <label className="block text-sm font-medium text-zinc-700 mb-2 dark:text-zinc-300">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 dark:text-zinc-500" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow"
+                className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow bg-white dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:ring-blue-400"
                 required
                 disabled={loading}
                 minLength={6}
@@ -117,7 +117,7 @@ export function LoginForm() {
           </button>
         </form>
 
-        <div className="mt-4 pt-4 border-t border-zinc-200">
+        <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
           <button
             type="button"
             onClick={() => {
@@ -125,7 +125,7 @@ export function LoginForm() {
               setEmail('')
               setPassword('')
             }}
-            className="w-full text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
+            className="w-full text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors dark:text-blue-400 dark:hover:text-blue-300"
           >
             {isSignup
               ? '✓ Already have an account? Sign in'
@@ -133,7 +133,7 @@ export function LoginForm() {
           </button>
         </div>
 
-        <p className="text-xs text-zinc-500 text-center mt-4">
+        <p className="text-xs text-zinc-500 text-center mt-4 dark:text-zinc-400">
           Your data syncs across all your devices via Firebase
         </p>
       </div>

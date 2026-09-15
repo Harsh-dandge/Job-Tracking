@@ -121,14 +121,14 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
   if (applications.length === 0) {
     return (
-      <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-16 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:px-8 sm:py-20">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50">
-          <Inbox className="text-blue-500" size={26} strokeWidth={1.75} />
+      <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-16 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:px-8 sm:py-20 dark:border-zinc-700 dark:bg-zinc-900">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50">
+          <Inbox className="text-blue-500 dark:text-blue-400" size={26} strokeWidth={1.75} />
         </div>
-        <h2 className="mt-5 text-base font-semibold text-zinc-900 sm:text-lg">
+        <h2 className="mt-5 text-base font-semibold text-zinc-900 sm:text-lg dark:text-zinc-100">
           Start your job search pipeline
         </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500">
+        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
           Track every role you apply to and watch your pipeline come alive with
           charts, trends and follow-up nudges.
         </p>
@@ -201,17 +201,17 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
-      <section className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-5">
+      <section className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-5 dark:border-zinc-800 dark:from-zinc-900 dark:via-blue-950/30 dark:to-indigo-950/30">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
               Pipeline health
             </p>
-            <h2 className="mt-1 text-base font-medium text-zinc-900 sm:text-lg">
+            <h2 className="mt-1 text-base font-medium text-zinc-900 sm:text-lg dark:text-zinc-100">
               Career momentum at a glance
             </h2>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-100">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-zinc-900/80 dark:text-blue-300 dark:ring-blue-900/50">
             <span className="size-1.5 rounded-full bg-blue-500 animate-pulse-soft" />
             Live snapshot
           </span>
@@ -222,28 +222,28 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             label="Active pipeline"
             value={stats.total}
             tone="from-blue-500/10 to-transparent"
-            text="text-blue-700"
+            text="text-blue-700 dark:text-blue-400"
             description="Tracked roles in motion"
           />
           <Pillar
             label="Hot leads"
             value={stats.interview}
             tone="from-amber-500/10 to-transparent"
-            text="text-amber-700"
+            text="text-amber-700 dark:text-amber-400"
             description="In interview loop"
           />
           <Pillar
             label="Offer signal"
             value={stats.offered}
             tone="from-emerald-500/10 to-transparent"
-            text="text-emerald-700"
+            text="text-emerald-700 dark:text-emerald-400"
             description="Potential wins"
           />
           <Pillar
             label="Need attention"
             value={stats.followUpsDue}
             tone="from-rose-500/10 to-transparent"
-            text="text-rose-700"
+            text="text-rose-700 dark:text-rose-400"
             description="Apps older than 7 days"
           />
         </div>
@@ -265,17 +265,17 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       <section className="animate-fade-up">
         <div className="mb-3 flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-base font-medium text-zinc-900">
+            <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
               Recent applications
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Latest 8 entries from your pipeline
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('applications')}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
           >
             View all →
           </button>
@@ -301,15 +301,15 @@ function Pillar({
 }) {
   return (
     <div
-      className={`group relative min-w-0 overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br ${tone} p-3 sm:p-4 transition-transform duration-300 hover:-translate-y-0.5`}
+      className={`group relative min-w-0 overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br ${tone} p-3 sm:p-4 transition-transform duration-300 hover:-translate-y-0.5 dark:border-zinc-800`}
     >
-      <p className="truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs">
+      <p className="truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs dark:text-zinc-400">
         {label}
       </p>
       <p className={`mt-1.5 text-xl font-semibold sm:mt-2 sm:text-2xl ${text}`}>
         {value}
       </p>
-      <p className="mt-1 line-clamp-2 text-[11px] text-zinc-600 sm:text-xs">
+      <p className="mt-1 line-clamp-2 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">
         {description}
       </p>
     </div>

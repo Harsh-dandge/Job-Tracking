@@ -65,7 +65,7 @@ interface ApplicationsContextValue extends StageMaps {
     updates: Partial<NextActionEntry>,
   ) => Promise<void>
   deleteNextAction: (applicationId: string, actionId: string) => Promise<void>
-  clearDemoData: () => Promise<void>
+  clearAllData: () => Promise<void>
   loading: boolean
   authLoading: boolean
   error: string | null
@@ -381,7 +381,45 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
     }
   }, [user])
 
-  const clearDemoData = useCallback(async () => Promise.resolve(), [])
+  const clearAllData = useCallback(async () => {
+    if (!user) return
+    try {
+      const BATCH_LIMIT = 400
+      const appSnapshot = await getDocs(
+        query(collection(db, 'applications'), where('userId', '==', user.uid)),
+      )
+      let pending: Array<ReturnType<typeof doc>> = []
+      for (const appDoc of appSnapshot.docs) {
+        const stages = ['statusHistory', 'interviewNotes', 'nextActions'] as const
+        for (const stage of stages) {
+          const stageSnapshot = await getDocs(
+            query(collection(db, 'applications', appDoc.id, stage), where('userId', '==', user.uid)),
+          )
+          stageSnapshot.docs.forEach((d) => pending.push(d.ref))
+        }
+        pending.push(appDoc.ref)
+        if (pending.length >= BATCH_LIMIT) {
+          const batch = writeBatch(db)
+          pending.forEach((ref) => batch.delete(ref))
+          await batch.commit()
+          pending = []
+        }
+      }
+      if (pending.length > 0) {
+        const batch = writeBatch(db)
+        pending.forEach((ref) => batch.delete(ref))
+        await batch.commit()
+      }
+      setApplications([])
+      setStatusHistories(new Map())
+      setInterviewNotes(new Map())
+      setNextActions(new Map())
+    } catch (err) {
+      console.error('[Firestore] clearAllData error:', err)
+      setError(stageError(err, 'Error clearing all data'))
+      throw err
+    }
+  }, [user])
   const logout = useCallback(async () => {
     try { await signOut(auth) } catch (err) {
       console.error('[Auth] signOut error:', err)
@@ -396,13 +434,13 @@ export function FirebaseApplicationsProvider({ children }: { children: ReactNode
     applications, statusHistories, interviewNotes, nextActions, demoCount: 0,
     emails, resumeTags, addApplication, updateApplication, updateStatus,
     deleteApplication, addInterviewNote, deleteInterviewNote, addNextAction,
-    updateNextAction, deleteNextAction, clearDemoData, loading, authLoading,
+    updateNextAction, deleteNextAction, clearAllData, loading, authLoading,
     error, user, logout,
   }), [
     applications, statusHistories, interviewNotes, nextActions, emails, resumeTags,
     addApplication, updateApplication, updateStatus, deleteApplication,
     addInterviewNote, deleteInterviewNote, addNextAction, updateNextAction,
-    deleteNextAction, clearDemoData, loading, authLoading, error, user, logout,
+    deleteNextAction, clearAllData, loading, authLoading, error, user, logout,
   ])
 
   return createElement(ApplicationsContext.Provider, { value }, children)

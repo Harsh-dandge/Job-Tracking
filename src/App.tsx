@@ -2,6 +2,7 @@ import { Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Toaster } from 'sonner'
 import { FirebaseApplicationsProvider, useApplications } from './lib/useFirebaseApplications'
+import { ThemeProvider } from './lib/ThemeContext'
 import { CSVTransfer } from './components/CSVTransfer'
 import { Dashboard } from './components/Dashboard'
 import { Sidebar } from './components/Sidebar'
@@ -10,19 +11,20 @@ import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationDetailModal } from './components/ApplicationDetailModal'
 import { LoginForm } from './components/LoginForm'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { ResetDataButton } from './components/ResetDataButton'
 import type { Application, ApplicationStatus, View } from './types'
 import { STATUS_OPTIONS } from './types'
 import { exportApplicationsToCSV } from './lib/csvUtils'
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-blue-950 dark:via-zinc-950 dark:to-indigo-950">
       <div className="flex flex-col items-center gap-3">
         <div className="relative">
-          <div className="size-12 rounded-full border-4 border-blue-100" />
+          <div className="size-12 rounded-full border-4 border-blue-100 dark:border-blue-800" />
           <div className="absolute top-0 left-0 size-12 animate-spin rounded-full border-4 border-transparent border-t-blue-600" />
         </div>
-        <p className="text-sm font-medium text-zinc-600">Loading Job Tracker...</p>
+        <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Loading Job Tracker...</p>
       </div>
     </div>
   )
@@ -127,7 +129,7 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-zinc-100">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-zinc-100 dark:bg-zinc-950">
       <Sidebar
         currentView={view}
         onNavigate={(next) => {
@@ -138,13 +140,13 @@ function AppShell() {
       <main className="w-full max-w-full min-w-0 flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.75rem+env(safe-area-inset-top,0px))] sm:px-6 sm:pt-16 md:p-8 md:pb-8 md:pt-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {titles[view]}
             </h1>
-            <p className="mt-1 text-sm text-zinc-500">{subtitles[view]}</p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitles[view]}</p>
           </div>
           {view !== 'add' && (
-            <div className="hidden items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-600 shadow-sm sm:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 shadow-sm sm:flex">
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
               {applications.length} applications tracked
             </div>
@@ -152,7 +154,7 @@ function AppShell() {
         </header>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          <div className="mb-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-800 dark:text-red-300">
             {error}
           </div>
         )}
@@ -161,20 +163,20 @@ function AppShell() {
 
         {view === 'applications' && (
           <div className="space-y-4">
-            <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
+            <div className="rounded-[14px] border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   <label className="relative w-full sm:min-w-[220px] sm:flex-1">
                     <Search
                       size={16}
-                      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
+                      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
                     />
                     <input
                       type="search"
                       placeholder="Search company or job title"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      className="w-full rounded-lg border border-zinc-200 bg-white py-2 pr-3 pl-9 text-sm text-zinc-900 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
+                      className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-2 pr-3 pl-9 text-sm text-zinc-900 dark:text-zinc-100 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30 focus:outline-none focus:shadow-sm"
                     />
                   </label>
                   <select
@@ -183,7 +185,7 @@ function AppShell() {
                     onChange={(event) =>
                       setStatusFilter(event.target.value as ApplicationStatus | 'all')
                     }
-                    className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none focus:shadow-sm"
+                    className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 transition-shadow focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30 focus:outline-none focus:shadow-sm"
                   >
                     <option value="all">All statuses</option>
                     {STATUS_OPTIONS.map((option) => (
@@ -199,20 +201,23 @@ function AppShell() {
                         setQuery('')
                         setStatusFilter('all')
                       }}
-                      className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200"
+                      className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700"
                     >
                       Clear filters
                     </button>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => exportApplicationsToCSV(applications)}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-                >
-                  <Download size={16} strokeWidth={1.75} />
-                  Export CSV
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => exportApplicationsToCSV(applications)}
+                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                  >
+                    <Download size={16} strokeWidth={1.75} />
+                    Export CSV
+                  </button>
+                  <ResetDataButton />
+                </div>
               </div>
               <div className="mt-4">
                 <CSVTransfer
@@ -239,16 +244,16 @@ function AppShell() {
             </div>
 
             {loading && applications.length === 0 ? (
-              <div className="rounded-[14px] border border-zinc-200 bg-white px-6 py-14 text-center text-sm text-zinc-500 animate-fade-up">
-                <p className="font-medium text-zinc-700">Loading applications...</p>
+              <div className="rounded-[14px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-6 py-14 text-center text-sm text-zinc-500 dark:text-zinc-400 animate-fade-up">
+                <p className="font-medium text-zinc-700 dark:text-zinc-200">Loading applications...</p>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="rounded-[14px] border border-dashed border-zinc-300 bg-white px-6 py-14 text-center text-sm text-zinc-500 animate-fade-up">
-                <p className="font-medium text-zinc-700">
+              <div className="rounded-[14px] border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-6 py-14 text-center text-sm text-zinc-500 dark:text-zinc-400 animate-fade-up">
+                <p className="font-medium text-zinc-700 dark:text-zinc-200">
                   {applications.length === 0 ? 'No applications yet.' : 'No applications match your search.'}
                 </p>
                 {applications.length === 0 && (
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
                     Add your first one to start tracking your pipeline.
                   </p>
                 )}
@@ -316,8 +321,10 @@ export default function App() {
   return (
     <ErrorBoundary>
       <FirebaseApplicationsProvider>
-        <AppShell />
-        <Toaster position="top-right" richColors closeButton />
+        <ThemeProvider>
+          <AppShell />
+          <Toaster position="top-right" richColors closeButton />
+        </ThemeProvider>
       </FirebaseApplicationsProvider>
     </ErrorBoundary>
   )

@@ -21,7 +21,7 @@ interface ApplicationsContextValue {
   updateApplication: (id: string, input: ApplicationInput) => void
   updateStatus: (id: string, status: ApplicationStatus) => void
   deleteApplication: (id: string) => void
-  clearDemoData: () => void
+  clearAllData: () => void
 }
 
 const ApplicationsContext = createContext<ApplicationsContextValue | null>(null)
@@ -90,7 +90,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  const clearDemoData = useCallback(() => {
+  const clearAllData = useCallback(() => {
     setData((prev) => {
       const demoSet = new Set(prev.demoIds)
       return persist({
@@ -129,7 +129,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
       updateApplication,
       updateStatus,
       deleteApplication,
-      clearDemoData,
+      clearAllData,
     }),
     [
       data.applications,
@@ -140,7 +140,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
       updateApplication,
       updateStatus,
       deleteApplication,
-      clearDemoData,
+      clearAllData,
     ],
   )
 

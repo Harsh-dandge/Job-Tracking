@@ -10,6 +10,7 @@ import {
   Cell,
 } from 'recharts'
 import type { Application } from '../types'
+import { useTheme } from '../lib/ThemeContext'
 
 interface CompanyPerformanceChartProps {
   applications: Application[]
@@ -25,6 +26,11 @@ const STATUS_COLOR: Record<string, string> = {
 export function CompanyPerformanceChart({
   applications,
 }: CompanyPerformanceChartProps) {
+  const { theme } = useTheme()
+  const chartTheme = theme === 'dark'
+    ? { grid: '#27272a', tick: '#a1a1aa', tooltipBg: '#18181b', tooltipBorder: '#3f3f46', cursor: 'rgba(255,255,255,0.06)' }
+    : { grid: '#f4f4f5', tick: '#71717a', tooltipBg: '#ffffff', tooltipBorder: '#e4e4e7', cursor: 'rgba(0,0,0,0.04)' }
+
   const companyStats = new Map<
     string,
     {
@@ -59,23 +65,23 @@ export function CompanyPerformanceChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 sm:p-6">
-        <h3 className="text-base font-medium text-zinc-900">
+      <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
           Applications by company
         </h3>
-        <p className="mt-2 text-sm text-zinc-500">No data yet</p>
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No data yet</p>
       </div>
     )
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+    <div className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
             Where you applied
           </p>
-          <h3 className="mt-1 text-base font-medium text-zinc-900">
+          <h3 className="mt-1 text-base font-medium text-zinc-900 dark:text-zinc-100">
             Top companies
           </h3>
         </div>
@@ -94,13 +100,13 @@ export function CompanyPerformanceChart({
             margin={{ top: 15, right: 10, left: -20, bottom: 45 }}
             barCategoryGap="18%"
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} vertical={false} />
             <XAxis
               dataKey="company"
               angle={-35}
               textAnchor="end"
               height={55}
-              tick={{ fontSize: 10, fill: '#71717a' }}
+              tick={{ fontSize: 10, fill: chartTheme.tick }}
               axisLine={false}
               tickLine={false}
               interval={0}
@@ -109,7 +115,7 @@ export function CompanyPerformanceChart({
               }
             />
             <YAxis
-              tick={{ fontSize: 11, fill: '#71717a' }}
+              tick={{ fontSize: 11, fill: chartTheme.tick }}
               axisLine={false}
               tickLine={false}
               width={34}
@@ -117,13 +123,13 @@ export function CompanyPerformanceChart({
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #e4e4e7',
+                backgroundColor: chartTheme.tooltipBg,
+                border: `1px solid ${chartTheme.tooltipBorder}`,
                 borderRadius: '10px',
                 boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
                 fontSize: '12px',
               }}
-              cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+              cursor={{ fill: chartTheme.cursor }}
             />
             <Bar dataKey="applied" stackId="a" radius={[0, 0, 0, 0]}>
               {data.map((_entry, idx) => (
@@ -155,7 +161,7 @@ export function CompanyPerformanceChart({
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-50 px-2 py-0.5 text-xs text-zinc-600">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-50 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
       <span
         className="size-2 rounded-full"
         style={{ background: color }}

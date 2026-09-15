@@ -16,50 +16,55 @@ interface KpiCardProps {
 
 const ACCENTS: Record<
   KpiCardProps['accent'],
-  { bg: string; ring: string; text: string; iconBg: string; iconText: string; stroke: string; fill: string }
+  { bg: string; ring: string; ringDark: string; text: string; iconBg: string; iconText: string; stroke: string; fill: string }
 > = {
   blue: {
     bg: 'from-blue-500/10 via-blue-400/5 to-transparent',
     ring: 'ring-blue-100',
-    text: 'text-blue-700',
-    iconBg: 'bg-blue-100',
-    iconText: 'text-blue-600',
+    ringDark: 'dark:ring-blue-900/40',
+    text: 'text-blue-700 dark:text-blue-500',
+    iconBg: 'bg-blue-100 dark:bg-blue-900/40',
+    iconText: 'text-blue-600 dark:text-blue-400',
     stroke: '#2563eb',
     fill: 'rgba(59,130,246,0.15)',
   },
   purple: {
     bg: 'from-violet-500/10 via-violet-400/5 to-transparent',
     ring: 'ring-violet-100',
-    text: 'text-violet-700',
-    iconBg: 'bg-violet-100',
-    iconText: 'text-violet-600',
+    ringDark: 'dark:ring-violet-900/40',
+    text: 'text-violet-700 dark:text-violet-500',
+    iconBg: 'bg-violet-100 dark:bg-violet-900/40',
+    iconText: 'text-violet-600 dark:text-violet-400',
     stroke: '#7c3aed',
     fill: 'rgba(139,92,246,0.15)',
   },
   emerald: {
     bg: 'from-emerald-500/10 via-emerald-400/5 to-transparent',
     ring: 'ring-emerald-100',
-    text: 'text-emerald-700',
-    iconBg: 'bg-emerald-100',
-    iconText: 'text-emerald-600',
+    ringDark: 'dark:ring-emerald-900/40',
+    text: 'text-emerald-700 dark:text-emerald-500',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-900/40',
+    iconText: 'text-emerald-600 dark:text-emerald-400',
     stroke: '#059669',
     fill: 'rgba(16,185,129,0.15)',
   },
   amber: {
     bg: 'from-amber-500/10 via-amber-400/5 to-transparent',
     ring: 'ring-amber-100',
-    text: 'text-amber-700',
-    iconBg: 'bg-amber-100',
-    iconText: 'text-amber-600',
+    ringDark: 'dark:ring-amber-900/40',
+    text: 'text-amber-700 dark:text-amber-500',
+    iconBg: 'bg-amber-100 dark:bg-amber-900/40',
+    iconText: 'text-amber-600 dark:text-amber-400',
     stroke: '#d97706',
     fill: 'rgba(245,158,11,0.15)',
   },
   rose: {
     bg: 'from-rose-500/10 via-rose-400/5 to-transparent',
     ring: 'ring-rose-100',
-    text: 'text-rose-700',
-    iconBg: 'bg-rose-100',
-    iconText: 'text-rose-600',
+    ringDark: 'dark:ring-rose-900/40',
+    text: 'text-rose-700 dark:text-rose-500',
+    iconBg: 'bg-rose-100 dark:bg-rose-900/40',
+    iconText: 'text-rose-600 dark:text-rose-400',
     stroke: '#e11d48',
     fill: 'rgba(244,63,94,0.15)',
   },
@@ -106,10 +111,10 @@ export function KpiCard({
 
   const trendColor =
     trend === 'up'
-      ? 'text-emerald-600 bg-emerald-50'
+      ? 'text-emerald-600 bg-emerald-50 dark:text-emerald-400 dark:bg-emerald-900/20'
       : trend === 'down'
-        ? 'text-rose-600 bg-rose-50'
-        : 'text-zinc-500 bg-zinc-50'
+        ? 'text-rose-600 bg-rose-50 dark:text-rose-400 dark:bg-rose-900/20'
+        : 'text-zinc-500 bg-zinc-50 dark:text-zinc-400 dark:bg-zinc-800'
 
   const width = 120
   const height = 36
@@ -118,7 +123,7 @@ export function KpiCard({
 
   return (
     <div
-      className={`kpi-glow relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 ring-1 ring-inset sm:p-5 ${accentStyle.ring} animate-fade-up`}
+      className={`kpi-glow relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 ring-1 ring-inset sm:p-5 dark:border-zinc-800 dark:bg-zinc-900 ${accentStyle.ring} ${accentStyle.ringDark} animate-fade-up`}
     >
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accentStyle.bg}`}
@@ -127,18 +132,18 @@ export function KpiCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs dark:text-zinc-400">
             {label}
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 sm:mt-2 sm:text-3xl">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 sm:mt-2 sm:text-3xl dark:text-zinc-100">
             {count}
           </p>
           {subtitle ? (
-            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs">
+            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs dark:text-zinc-400">
               {subtitle}
             </p>
           ) : (
-            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs">
+            <p className="mt-0.5 text-[11px] text-zinc-500 sm:mt-1 sm:text-xs dark:text-zinc-400">
               {percent}% of total
             </p>
           )}

@@ -46,14 +46,14 @@ export function StatusHistory({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-medium text-zinc-900">
-          <Clock size={16} className="text-blue-600" />
+        <h3 className="flex items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100">
+          <Clock size={16} className="text-blue-600 dark:text-blue-400" />
           Status history
         </h3>
         <button
           type="button"
           onClick={() => setShowForm(!showForm)}
-          className="rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-100"
+          className="rounded-md bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
         >
           <Plus size={14} className="mb-0.5 mr-1 inline" />
           Add status
@@ -63,16 +63,16 @@ export function StatusHistory({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-4"
+          className="space-y-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 p-4"
         >
           <div>
-            <label className="block text-sm font-medium text-zinc-700">
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               New status
             </label>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value as ApplicationStatus)}
-              className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -83,14 +83,14 @@ export function StatusHistory({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700">
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Note (optional)
             </label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g., Phone screen passed, scheduled for 2026-09-03"
-              className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30"
               rows={3}
             />
           </div>
@@ -99,7 +99,7 @@ export function StatusHistory({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50"
+              className="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
@@ -116,26 +116,26 @@ export function StatusHistory({
 
       <div className="space-y-2">
         {sorted.length === 0 ? (
-          <p className="text-sm text-zinc-500">No status history yet</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No status history yet</p>
         ) : (
           sorted.map((entry, idx) => (
             <div
               key={`${applicationId}-${entry.changedAt}-${idx}`}
-              className="flex items-start gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3"
+              className="flex items-start gap-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 p-3"
             >
               <div className="mt-1 h-2 w-2 rounded-full bg-blue-600" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium text-zinc-900">
+                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                       {STATUS_OPTIONS.find((o) => o.value === entry.status)?.label ||
                         entry.status}
                     </p>
                     {entry.note && (
-                      <p className="mt-1 text-sm text-zinc-600">{entry.note}</p>
+                      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{entry.note}</p>
                     )}
                   </div>
-                  <span className="whitespace-nowrap text-xs text-zinc-500">
+                  <span className="whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
                     {formatDistanceToNow(new Date(entry.changedAt), {
                       addSuffix: true,
                     })}

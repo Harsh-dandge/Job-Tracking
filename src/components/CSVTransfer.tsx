@@ -100,10 +100,10 @@ export function CSVTransfer({
         <div
           className={`flex items-start gap-3 rounded-lg p-3 text-sm ${
             importResult.status === 'success'
-              ? 'border border-green-200 bg-green-50 text-green-900'
+              ? 'border border-green-200 bg-green-50 text-green-900 dark:border-green-900/50 dark:bg-green-950/30 dark:text-green-200'
               : importResult.status === 'error'
-                ? 'border border-red-200 bg-red-50 text-red-900'
-                : 'border border-blue-200 bg-blue-50 text-blue-900'
+                ? 'border border-red-200 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200'
+                : 'border border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200'
           }`}
         >
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
@@ -122,7 +122,7 @@ export function CSVTransfer({
         </div>
       )}
 
-      <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-600">
+      <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300">
         <p className="font-medium">CSV Format</p>
         <p className="mt-1">
           Export creates a backup of your applications. Import requires columns:

@@ -135,7 +135,7 @@ export function ApplicationForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-2xl rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6"
+      className="max-w-2xl rounded-[14px] border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
@@ -253,12 +253,12 @@ export function ApplicationForm({
       </div>
 
       <div className="mt-5">
-        <label className="flex items-center gap-2 text-sm text-zinc-700">
+        <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
           <input
             type="checkbox"
             checked={values.hasReferral}
             onChange={(event) => update('hasReferral', event.target.checked)}
-            className="size-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+            className="size-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600 focus:ring-blue-500"
           />
           I had a referral
         </label>
@@ -298,7 +298,7 @@ export function ApplicationForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-zinc-200 px-4 py-2 text-sm text-zinc-700 transition-colors hover:bg-zinc-50"
+          className="rounded-lg border border-zinc-200 dark:border-zinc-800 px-4 py-2 text-sm text-zinc-700 dark:text-zinc-300 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
         >
           Cancel
         </button>
@@ -322,7 +322,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-zinc-700">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
         {label}
         {required && <span className="ml-0.5 text-red-600">*</span>}
       </label>
@@ -339,7 +339,7 @@ function Field({
 function inputClass(error?: string): string {
   return `w-full rounded-lg border px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 ${
     error
-      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
-      : 'border-zinc-200 focus:border-blue-500 focus:ring-blue-100'
+      ? 'border-red-300 focus:border-red-500 focus:ring-red-100 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:bg-zinc-800 dark:border-red-500/40 dark:focus:ring-red-900/30'
+      : 'border-zinc-200 focus:border-blue-500 focus:ring-blue-100 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:bg-zinc-800 dark:border-zinc-700 dark:focus:border-blue-500 dark:focus:ring-blue-900/30'
   }`
 }

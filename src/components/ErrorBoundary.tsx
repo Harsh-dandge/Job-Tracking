@@ -28,19 +28,19 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-lg">
-            <h2 className="text-lg font-semibold text-red-700">
+        <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-4 dark:bg-zinc-950">
+          <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-lg dark:border-red-900/50 dark:bg-zinc-900">
+            <h2 className="text-lg font-semibold text-red-700 dark:text-red-400">
               Something went wrong
             </h2>
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
               {this.state.error?.message ?? 'An unexpected error occurred.'}
             </p>
             <details className="mt-4">
-              <summary className="cursor-pointer text-xs font-medium text-zinc-500">
+              <summary className="cursor-pointer text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 Stack trace
               </summary>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-zinc-50 p-3 text-[11px] text-zinc-700">
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-zinc-50 p-3 text-[11px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                 {this.state.error?.stack ?? 'No stack trace available.'}
               </pre>
             </details>

@@ -48,23 +48,23 @@ export function ApplicationDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end overflow-hidden bg-zinc-900/40 backdrop-blur-sm animate-fade-in md:items-start md:overflow-y-auto">
       {/* Drawer panel */}
-      <div className="h-full w-full max-w-full animate-fade-up overflow-y-auto border-l border-zinc-200 bg-white shadow-2xl md:max-w-2xl">
+      <div className="h-full w-full max-w-full animate-fade-up overflow-y-auto border-l border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl md:max-w-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 p-4 backdrop-blur sm:p-6">
+        <div className="sticky top-0 z-10 border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 p-4 backdrop-blur sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <h2 className="truncate text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">
+                <h2 className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-xl">
                   {application.jobTitle}
                 </h2>
                 <StatusBadge status={application.status} />
               </div>
-              <p className="mt-1 text-sm text-zinc-600">{application.company}</p>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{application.company}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+              className="shrink-0 rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               aria-label="Close"
             >
               <X size={20} />
@@ -76,45 +76,45 @@ export function ApplicationDetailModal({
         <div className="space-y-6 p-4 pb-12 sm:space-y-8 sm:p-6">
           {/* Overview section */}
           <section className="space-y-4">
-            <h3 className="font-medium text-zinc-900">Application details</h3>
+            <h3 className="font-medium text-zinc-900 dark:text-zinc-100">Application details</h3>
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Applied date
                 </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900">
+                <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {application.appliedDate} ({daysAgo})
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Job ID
                 </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900">
+                <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {application.jobId || '—'}
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Email used
                 </p>
-                <p className="mt-1 truncate text-sm font-medium text-zinc-900">
+                <p className="mt-1 truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {application.emailUsed}
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Resume tag
                 </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900">
+                <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {application.resumeTag}
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Referral
                 </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900">
+                <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {application.hasReferral
                     ? `Yes${application.referrerName ? ` · ${application.referrerName}` : ''}`
                     : 'No'}
@@ -123,18 +123,18 @@ export function ApplicationDetailModal({
             </div>
 
             {application.jobDescription && (
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
-                <p className="text-xs font-medium uppercase text-zinc-600">
+              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 p-4">
+                <p className="text-xs font-medium uppercase text-zinc-600 dark:text-zinc-400">
                   Job description
                 </p>
-                <p className="mt-2 text-sm text-zinc-700 line-clamp-3">
+                <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300 line-clamp-3">
                   {application.jobDescription}
                 </p>
               </div>
             )}
           </section>
 
-          <hr className="border-zinc-200" />
+          <hr className="border-zinc-200 dark:border-zinc-800" />
 
           {/* Status history */}
           <section>
@@ -146,7 +146,7 @@ export function ApplicationDetailModal({
             />
           </section>
 
-          <hr className="border-zinc-200" />
+          <hr className="border-zinc-200 dark:border-zinc-800" />
 
           {/* Interview notes */}
           <section>
@@ -159,7 +159,7 @@ export function ApplicationDetailModal({
             />
           </section>
 
-          <hr className="border-zinc-200" />
+          <hr className="border-zinc-200 dark:border-zinc-800" />
 
           {/* Next actions */}
           <section>

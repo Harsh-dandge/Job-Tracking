@@ -80,13 +80,13 @@ export function InterviewNotes({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-medium text-zinc-900">
+        <h3 className="flex items-center gap-2 font-medium text-zinc-900 dark:text-zinc-100">
           📝 Interview notes
         </h3>
         <button
           type="button"
           onClick={() => setShowForm(!showForm)}
-          className="rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-100"
+          className="rounded-md bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
         >
           <Plus size={14} className="mb-0.5 mr-1 inline" />
           Add note
@@ -96,16 +96,16 @@ export function InterviewNotes({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-4"
+          className="space-y-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 p-4"
         >
           <div>
-            <label className="block text-sm font-medium text-zinc-700">
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Interview template
             </label>
             <select
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value as InterviewTemplate)}
-              className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30"
             >
               {INTERVIEW_TEMPLATES.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -113,14 +113,14 @@ export function InterviewNotes({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               💡 {TEMPLATE_PROMPTS[selectedTemplate]}
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-zinc-700">
+              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Interviewer name (optional)
               </label>
               <input
@@ -128,12 +128,12 @@ export function InterviewNotes({
                 value={interviewerName}
                 onChange={(e) => setInterviewerName(e.target.value)}
                 placeholder="e.g., Jane Doe"
-                className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-zinc-700">
+              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Rating (1-5)
               </label>
               <div className="mt-1 flex gap-1">
@@ -143,7 +143,7 @@ export function InterviewNotes({
                     type="button"
                     onClick={() => setRating(star)}
                     className={`p-1 ${
-                      star <= rating ? 'text-yellow-500' : 'text-zinc-300'
+                      star <= rating ? 'text-yellow-500' : 'text-zinc-300 dark:text-zinc-600'
                     }`}
                   >
                     <Star size={18} fill="currentColor" />
@@ -154,14 +154,14 @@ export function InterviewNotes({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700">
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Notes
             </label>
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Capture what was discussed, your answers, and key takeaways..."
-              className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30"
               rows={4}
               required
             />
@@ -171,7 +171,7 @@ export function InterviewNotes({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50"
+              className="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
@@ -188,22 +188,22 @@ export function InterviewNotes({
 
       <div className="space-y-2">
         {sorted.length === 0 ? (
-          <p className="text-sm text-zinc-500">No interview notes yet</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No interview notes yet</p>
         ) : (
           sorted.map((note, index) => (
             <div
               key={note.id ?? `legacy-${applicationId}-${note.date}-${index}`}
-              className="rounded-lg border border-zinc-200 bg-white p-3"
+              className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3"
             >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-medium text-zinc-900">
+                  <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     {INTERVIEW_TEMPLATES.find(
                       (t) => t.value === note.template,
                     )?.label || 'General'}{' '}
                     interview
                   </p>
-                  <div className="mt-1 flex items-center gap-3 text-xs text-zinc-600">
+                  <div className="mt-1 flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
                     {note.interviewerName && (
                       <span>Interviewer: {note.interviewerName}</span>
                     )}
@@ -231,21 +231,21 @@ export function InterviewNotes({
                 <button
                   type="button"
                   onClick={() => note.id && setPendingDelete(note.id)}
-                  className="rounded-md p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-md p-1 text-zinc-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600"
                   aria-label="Delete note"
                   disabled={!note.id}
                 >
                   <Trash2 size={16} />
                 </button>
               </div>
-              <p className="text-sm text-zinc-700">{note.notes}</p>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">{note.notes}</p>
 
               {note.id && pendingDelete === note.id && (
-                <div className="mt-2 flex justify-end gap-2 border-t border-zinc-200 pt-2">
+                <div className="mt-2 flex justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-2">
                   <button
                     type="button"
                     onClick={() => setPendingDelete(null)}
-                    className="text-xs text-zinc-600 hover:text-zinc-900"
+                    className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                   >
                     Cancel
                   </button>
@@ -253,7 +253,7 @@ export function InterviewNotes({
                     type="button"
                     onClick={() => note.id && handleDelete(note.id)}
                     disabled={isSubmitting || !note.id}
-                    className="text-xs text-red-600 hover:text-red-700"
+                    className="text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                   >
                     {isSubmitting ? 'Deleting...' : 'Confirm delete'}
                   </button>
