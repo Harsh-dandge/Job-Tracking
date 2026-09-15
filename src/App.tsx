@@ -127,7 +127,7 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen bg-zinc-100">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-zinc-100">
       <Sidebar
         currentView={view}
         onNavigate={(next) => {
@@ -135,7 +135,7 @@ function AppShell() {
           navigate(next)
         }}
       />
-      <main className="min-w-0 flex-1 px-4 pb-6 pt-20 sm:px-6 sm:pt-16 md:p-8">
+      <main className="w-full max-w-full min-w-0 flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-[calc(4.75rem+env(safe-area-inset-top,0px))] sm:px-6 sm:pt-16 md:p-8 md:pb-8 md:pt-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
@@ -164,7 +164,7 @@ function AppShell() {
             <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                  <label className="relative min-w-[220px] flex-1">
+                  <label className="relative w-full sm:min-w-[220px] sm:flex-1">
                     <Search
                       size={16}
                       className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"

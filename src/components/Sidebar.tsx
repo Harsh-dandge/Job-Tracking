@@ -163,11 +163,11 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
 
   return (
     <>
-      {/* Hamburger - mobile only, ALWAYS clickable with high z-index */}
+      {/* Hamburger - mobile only, ALWAYS clickable with high z-index and safe-area positioning */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="md:hidden fixed top-3 left-3 z-[60] flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-lg transition-colors hover:bg-zinc-50 active:bg-zinc-100"
+        className="md:hidden fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-[calc(0.75rem+env(safe-area-inset-left,0px))] z-[60] flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-zinc-200/80 bg-white/95 shadow-md backdrop-blur transition-colors hover:bg-zinc-50 active:bg-zinc-100"
         aria-label="Open menu"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
@@ -185,10 +185,10 @@ export function Sidebar({ currentView, onNavigate }: SidebarProps) {
         </div>
       )}
 
-      {/* Mobile drawer (z-55, above overlay) */}
+      {/* Mobile drawer (z-55, above overlay, with safe areas) */}
       {open && (
         <aside
-          className="md:hidden fixed inset-y-0 left-0 z-[55] flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl"
+          className="md:hidden fixed inset-y-0 left-0 z-[55] flex w-[280px] max-w-[85vw] flex-col bg-white shadow-2xl pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)]"
           role="dialog"
           aria-modal="true"
           aria-label="Main menu"

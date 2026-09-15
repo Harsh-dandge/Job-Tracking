@@ -104,14 +104,14 @@ export function ProfessionalPanel() {
           }[tone]
 
           return (
-            <div key={title} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 sm:p-4">
-              <div className="flex items-center justify-between gap-2">
-                <Icon size={16} className="text-zinc-600" />
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${toneClasses}`}>
+            <div key={title} className="min-w-0 rounded-xl border border-zinc-200 bg-zinc-50 p-3 sm:p-4">
+              <div className="flex items-center justify-between gap-1.5">
+                <Icon size={16} className="shrink-0 text-zinc-600" />
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${toneClasses}`}>
                   {value}
                 </span>
               </div>
-              <p className="mt-3 text-sm font-medium text-zinc-900">{title}</p>
+              <p className="mt-2.5 truncate text-xs font-medium text-zinc-900 sm:mt-3 sm:text-sm">{title}</p>
             </div>
           )
         })}

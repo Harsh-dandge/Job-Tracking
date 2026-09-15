@@ -74,7 +74,7 @@ export function StatusFlowChart({ applications }: StatusFlowChartProps) {
   const rejectionRate = ((counts.rejected ?? 0) / total) * 100
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+    <div className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
@@ -84,50 +84,50 @@ export function StatusFlowChart({ applications }: StatusFlowChartProps) {
             Application flow
           </h3>
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+        <div className="flex shrink-0 items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
           <span className="size-1.5 rounded-full bg-blue-500 animate-pulse-soft" />
           Live funnel
         </div>
       </div>
 
-      <div className="-mx-1 overflow-x-auto pb-2 sm:mx-0 sm:overflow-visible sm:pb-0">
-        <div className="grid min-w-[520px] grid-cols-5 gap-3 px-1 sm:min-w-0 sm:px-0 md:gap-5">
+      <div className="scroll-container-touch relative w-full overflow-x-auto pb-3 pt-1">
+        <div className="flex min-w-[460px] items-stretch justify-between gap-2 px-1 sm:min-w-0 sm:grid sm:grid-cols-5 sm:gap-3 md:gap-5">
           {nodes.map((node, index) => {
             const pct = ((node.count / total) * 100).toFixed(0)
             const heightPct = Math.max(
               (node.count / maxCount) * 100,
-              node.count > 0 ? 18 : 6,
+              node.count > 0 ? 18 : 8,
             )
             return (
-              <div key={node.key} className="flex flex-col items-center">
-                <div className="flex h-36 w-full items-end justify-center sm:h-44">
+              <div key={node.key} className="flex flex-1 flex-col items-center min-w-[76px] sm:min-w-0">
+                <div className="flex h-32 w-full items-end justify-center sm:h-44">
                   <div
-                    className={`relative w-full max-w-[110px] overflow-hidden rounded-xl ${node.bg} px-2 py-2 ring-1 ring-inset sm:px-3 sm:py-3 ${node.ring} transition-all duration-700 ease-out`}
-                    style={{ height: `${heightPct}%`, minHeight: 52 }}
+                    className={`relative w-full max-w-[100px] overflow-hidden rounded-xl ${node.bg} px-1.5 py-2 ring-1 ring-inset sm:px-3 sm:py-3 ${node.ring} transition-all duration-700 ease-out`}
+                    style={{ height: `${heightPct}%`, minHeight: 48 }}
                     title={`${node.label}: ${node.count}`}
                   >
                     <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-b from-white/80 to-transparent" />
                     <div className="flex h-full flex-col items-center justify-center text-center">
-                      <p className={`text-xl font-semibold sm:text-2xl ${node.color}`}>
+                      <p className={`text-lg font-semibold sm:text-2xl ${node.color}`}>
                         {node.count}
                       </p>
                       <p
-                        className={`text-[10px] font-medium sm:text-[11px] ${node.color}`}
+                        className={`text-[10px] font-medium sm:text-[11px] ${node.color} truncate max-w-full`}
                       >
                         {node.label}
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500 sm:text-xs">
+                <div className="mt-2 flex items-center justify-center gap-1 text-[11px] text-zinc-500 sm:text-xs">
                   <span>{pct}%</span>
                   {index < nodes.length - 1 && (
                     <svg
-                      width="14"
+                      width="12"
                       height="10"
                       viewBox="0 0 14 10"
                       fill="none"
-                      className="text-zinc-300"
+                      className="shrink-0 text-zinc-300 ml-1"
                       aria-hidden
                     >
                       <path
@@ -146,7 +146,7 @@ export function StatusFlowChart({ applications }: StatusFlowChartProps) {
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-4 sm:mt-6 sm:grid-cols-4 sm:pt-5">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-zinc-100 pt-4 sm:mt-6 sm:grid-cols-4 sm:gap-3 sm:pt-5">
         <Metric
           label="Success rate"
           value={`${successRate.toFixed(1)}%`}

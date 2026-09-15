@@ -75,7 +75,7 @@ export function ResumePerformanceChart({
   }))
 
   return (
-    <div className="rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
+    <div className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
@@ -85,7 +85,7 @@ export function ResumePerformanceChart({
             Resume performance
           </h3>
         </div>
-        <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
+        <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
           Which resume wins?
         </span>
       </div>
@@ -95,21 +95,23 @@ export function ResumePerformanceChart({
           {data.map((stat) => (
             <div
               key={stat.tag}
-              className="group rounded-xl border border-zinc-100 bg-gradient-to-br from-white to-zinc-50/40 p-4 transition-all duration-300 hover:border-zinc-200 hover:shadow-sm"
+              className="group relative rounded-xl border border-zinc-100 bg-gradient-to-br from-white to-zinc-50/40 p-3.5 transition-all duration-300 hover:border-zinc-200 hover:shadow-sm sm:p-4"
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-zinc-900">{stat.tag}</p>
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
+              <div className="flex items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-sm font-medium text-zinc-900" title={stat.tag}>
+                  {stat.tag}
+                </p>
+                <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
                   {stat.used} sent
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div>
-                  <div className="flex items-baseline justify-between">
+                <div className="min-w-0">
+                  <div className="flex items-baseline justify-between gap-1">
                     <span className="text-xs text-zinc-500">Interview</span>
                     <span
-                      className="text-sm font-semibold"
+                      className="shrink-0 text-sm font-semibold"
                       style={{ color: rateColor(stat.interviewRate) }}
                     >
                       {stat.interviews} · {stat.interviewRate.toFixed(0)}%
@@ -125,10 +127,10 @@ export function ResumePerformanceChart({
                     />
                   </div>
                 </div>
-                <div>
-                  <div className="flex items-baseline justify-between">
+                <div className="min-w-0">
+                  <div className="flex items-baseline justify-between gap-1">
                     <span className="text-xs text-zinc-500">Offers</span>
-                    <span className="text-sm font-semibold text-emerald-600">
+                    <span className="shrink-0 text-sm font-semibold text-emerald-600">
                       {stat.offers} · {stat.offerRate.toFixed(0)}%
                     </span>
                   </div>
@@ -144,80 +146,81 @@ export function ResumePerformanceChart({
           ))}
         </div>
 
-        <div className="rounded-xl bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/30 p-4">
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/30 p-3.5 sm:p-4">
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
             Interview rate comparison
           </p>
-          <div className="-mx-4 overflow-x-auto sm:mx-0 sm:overflow-visible">
-            <div className="min-w-[480px] px-4 sm:min-w-0 sm:px-0">
-              <ResponsiveContainer
-                width="100%"
-                height={Math.max(220, data.length * 36)}
-                minHeight={220}
+          <div className="relative w-full overflow-hidden">
+            <ResponsiveContainer
+              width="100%"
+              height={Math.max(200, data.length * 38)}
+              minHeight={200}
+            >
+              <BarChart
+                data={data}
+                layout="vertical"
+                margin={{ top: 10, right: 16, left: -10, bottom: 0 }}
               >
-                <BarChart
-                  data={data}
-                  layout="vertical"
-                  margin={{ top: 10, right: 24, left: 8, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#f4f4f5"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11, fill: '#71717a' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="tag"
-                    width={110}
-                    tick={{ fontSize: 11, fill: '#3f3f46' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e4e4e7',
-                      borderRadius: '10px',
-                      boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
-                      fontSize: '12px',
-                    }}
-                    cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-                    formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
-                  />
-                  <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
-                    {data.map((entry, idx) => (
-                      <Cell key={idx} fill={rateColor(entry.interviewRate)} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#f4f4f5"
+                  horizontal={false}
+                />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: '#71717a' }}
+                  axisLine={false}
+                  tickLine={false}
+                  unit="%"
+                />
+                <YAxis
+                  type="category"
+                  dataKey="tag"
+                  width={90}
+                  tick={{ fontSize: 11, fill: '#3f3f46' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e4e4e7',
+                    borderRadius: '10px',
+                    boxShadow: '0 8px 24px -8px rgba(0,0,0,0.12)',
+                    fontSize: '12px',
+                  }}
+                  cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+                  formatter={(value) => [`${(value as number).toFixed(1)}%`, '']}
+                />
+                <Bar dataKey="interviewRate" radius={[0, 6, 6, 0]}>
+                  {data.map((entry, idx) => (
+                    <Cell key={idx} fill={rateColor(entry.interviewRate)} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
 
           {radialData.length > 0 && (
-            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {radialData.slice(0, 3).map((entry) => (
-                <div
-                  key={entry.tag}
-                  className="flex items-center gap-2 rounded-lg bg-white/70 px-2 py-1.5"
-                >
-                  <span
-                    className="size-2 rounded-full"
-                    style={{ background: entry.fill }}
-                    aria-hidden
-                  />
-                  <p className="min-w-0 truncate text-xs text-zinc-700">
-                    <span className="font-medium">{entry.tag}</span>{' '}
-                    <span className="text-zinc-500">{entry.interviewRate}%</span>
-                  </p>
-                </div>
-              ))}
+            <div className="mt-3 relative">
+              <div className="scroll-container-touch flex flex-nowrap items-center gap-2 pb-1">
+                {radialData.map((entry) => (
+                  <div
+                    key={entry.tag}
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200/60 bg-white/90 px-2.5 py-1.5 shadow-2xs"
+                  >
+                    <span
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ background: entry.fill }}
+                      aria-hidden
+                    />
+                    <p className="whitespace-nowrap text-xs text-zinc-700">
+                      <span className="font-medium">{entry.tag}</span>{' '}
+                      <span className="text-zinc-500">{entry.interviewRate}%</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

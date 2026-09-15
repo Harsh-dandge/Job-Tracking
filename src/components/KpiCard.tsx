@@ -150,40 +150,41 @@ export function KpiCard({
         </div>
       </div>
 
-      <div className="relative mt-3 flex items-end justify-between gap-3 sm:mt-4">
+      <div className="relative mt-3 flex items-end justify-between gap-2 sm:mt-4">
         {sparkline.length > 1 ? (
-          <svg
-            width={width}
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
-            className="overflow-visible"
-            aria-hidden
-          >
-            <defs>
-              <linearGradient id={`spark-${accent}`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor={accentStyle.fill} />
-                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-              </linearGradient>
-            </defs>
-            <path d={area} fill={`url(#spark-${accent})`} />
-            <path
-              d={path}
-              fill="none"
-              stroke={accentStyle.stroke}
-              strokeWidth={1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <div className="min-w-0 flex-1">
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="h-8 w-full max-w-[100px] overflow-visible sm:h-9 sm:max-w-[120px]"
+              preserveAspectRatio="none"
+              aria-hidden
+            >
+              <defs>
+                <linearGradient id={`spark-${accent}`} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor={accentStyle.fill} />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                </linearGradient>
+              </defs>
+              <path d={area} fill={`url(#spark-${accent})`} />
+              <path
+                d={path}
+                fill="none"
+                stroke={accentStyle.stroke}
+                strokeWidth={1.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
         ) : (
-          <div style={{ width, height }} />
+          <div className="h-8 sm:h-9" />
         )}
 
         {TrendIcon && trendValue ? (
           <span
-            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${trendColor}`}
+            className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-medium sm:text-[11px] ${trendColor}`}
           >
-            <TrendIcon size={12} strokeWidth={2.25} />
+            <TrendIcon size={11} strokeWidth={2.25} />
             {trendValue}
           </span>
         ) : null}

@@ -201,7 +201,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-5">
+      <section className="relative overflow-hidden rounded-[14px] border border-zinc-200/80 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/30 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] animate-fade-up sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
@@ -211,7 +211,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               Career momentum at a glance
             </h2>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-100">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-100">
             <span className="size-1.5 rounded-full bg-blue-500 animate-pulse-soft" />
             Live snapshot
           </span>
@@ -301,11 +301,17 @@ function Pillar({
 }) {
   return (
     <div
-      className={`group relative overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br ${tone} p-4 transition-transform duration-300 hover:-translate-y-0.5`}
+      className={`group relative min-w-0 overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br ${tone} p-3 sm:p-4 transition-transform duration-300 hover:-translate-y-0.5`}
     >
-      <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className={`mt-2 text-2xl font-semibold ${text}`}>{value}</p>
-      <p className="mt-1 text-xs text-zinc-600">{description}</p>
+      <p className="truncate text-[11px] font-medium uppercase tracking-wide text-zinc-500 sm:text-xs">
+        {label}
+      </p>
+      <p className={`mt-1.5 text-xl font-semibold sm:mt-2 sm:text-2xl ${text}`}>
+        {value}
+      </p>
+      <p className="mt-1 line-clamp-2 text-[11px] text-zinc-600 sm:text-xs">
+        {description}
+      </p>
     </div>
   )
 }

@@ -250,17 +250,17 @@ export function ApplicationsTable({
                   </div>
 
                   {!compact && (
-                    <div className="mt-3 flex justify-end gap-1">
+                    <div className="mt-3 flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation()
                           onEdit?.(app)
                         }}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition-colors hover:bg-blue-50 hover:text-blue-700 active:bg-blue-100"
                         aria-label={`Edit ${app.company} ${app.jobTitle}`}
                       >
-                        <Pencil size={12} strokeWidth={1.75} />
+                        <Pencil size={13} strokeWidth={1.75} />
                         Edit
                       </button>
                       <button
@@ -269,10 +269,10 @@ export function ApplicationsTable({
                           event.stopPropagation()
                           setPendingDelete(app)
                         }}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition-colors hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100"
                         aria-label={`Delete ${app.company} ${app.jobTitle}`}
                       >
-                        <Trash2 size={12} strokeWidth={1.75} />
+                        <Trash2 size={13} strokeWidth={1.75} />
                         Delete
                       </button>
                     </div>
