@@ -7,8 +7,6 @@ import type {
   NextActionEntry,
   StatusHistoryEntry,
 } from '../types'
-import type { ApplicationFormValues } from '../components/ApplicationForm'
-
 type ApplicationInput = Omit<Application, 'id' | 'createdAt' | 'updatedAt'>
 
 export function useDexieApplications() {
