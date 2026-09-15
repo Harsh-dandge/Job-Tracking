@@ -38,7 +38,7 @@ export function useDexieApplications() {
           if (!historyMap.has(h.applicationId)) {
             historyMap.set(h.applicationId, [])
           }
-          historyMap.get(h.applicationId)!.push(h)
+          historyMap.get(h.applicationId)!.push({ ...h, id: String(h.id) })
         })
         setStatusHistories(historyMap)
 
@@ -49,7 +49,7 @@ export function useDexieApplications() {
           if (!notesMap.has(n.applicationId)) {
             notesMap.set(n.applicationId, [])
           }
-          notesMap.get(n.applicationId)!.push(n)
+          notesMap.get(n.applicationId)!.push({ ...n, id: String(n.id) })
         })
         setInterviewNotes(notesMap)
 
@@ -60,7 +60,7 @@ export function useDexieApplications() {
           if (!actionsMap.has(a.applicationId)) {
             actionsMap.set(a.applicationId, [])
           }
-          actionsMap.get(a.applicationId)!.push(a)
+          actionsMap.get(a.applicationId)!.push({ ...a, id: String(a.id) })
         })
         setNextActions(actionsMap)
       } catch (error) {
@@ -172,7 +172,7 @@ export function useDexieApplications() {
         if (!historyMap.has(h.applicationId)) {
           historyMap.set(h.applicationId, [])
         }
-        historyMap.get(h.applicationId)!.push(h)
+        historyMap.get(h.applicationId)!.push({ ...h, id: String(h.id) })
       })
       setStatusHistories(historyMap)
     },
@@ -218,7 +218,8 @@ export function useDexieApplications() {
 
   const updateInterviewNote = useCallback(
     async (noteId: string, updates: Partial<InterviewNoteEntry>) => {
-      await db.interviewNotes.update(Number(noteId), updates)
+      const { id: _id, ...rest } = updates
+      await db.interviewNotes.update(Number(noteId), rest)
       // Reload all notes
       const notes = await db.interviewNotes.toArray()
       const notesMap = new Map<string, InterviewNoteEntry[]>()
@@ -226,7 +227,7 @@ export function useDexieApplications() {
         if (!notesMap.has(n.applicationId)) {
           notesMap.set(n.applicationId, [])
         }
-        notesMap.get(n.applicationId)!.push(n)
+        notesMap.get(n.applicationId)!.push({ ...n, id: String(n.id) })
       })
       setInterviewNotes(notesMap)
     },
@@ -242,7 +243,7 @@ export function useDexieApplications() {
       if (!notesMap.has(n.applicationId)) {
         notesMap.set(n.applicationId, [])
       }
-      notesMap.get(n.applicationId)!.push(n)
+      notesMap.get(n.applicationId)!.push({ ...n, id: String(n.id) })
     })
     setInterviewNotes(notesMap)
   }, [])
@@ -262,7 +263,8 @@ export function useDexieApplications() {
 
   const updateNextAction = useCallback(
     async (actionId: string, updates: Partial<NextActionEntry>) => {
-      await db.nextActions.update(Number(actionId), updates)
+      const { id: _id, ...rest } = updates
+      await db.nextActions.update(Number(actionId), rest)
       // Reload all actions
       const actions = await db.nextActions.toArray()
       const actionsMap = new Map<string, NextActionEntry[]>()
@@ -270,7 +272,7 @@ export function useDexieApplications() {
         if (!actionsMap.has(a.applicationId)) {
           actionsMap.set(a.applicationId, [])
         }
-        actionsMap.get(a.applicationId)!.push(a)
+        actionsMap.get(a.applicationId)!.push({ ...a, id: String(a.id) })
       })
       setNextActions(actionsMap)
     },
@@ -286,7 +288,7 @@ export function useDexieApplications() {
       if (!actionsMap.has(a.applicationId)) {
         actionsMap.set(a.applicationId, [])
       }
-      actionsMap.get(a.applicationId)!.push(a)
+      actionsMap.get(a.applicationId)!.push({ ...a, id: String(a.id) })
     })
     setNextActions(actionsMap)
   }, [])
