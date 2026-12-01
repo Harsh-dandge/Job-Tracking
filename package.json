@@ -15,6 +15,8 @@
     "mobile:ios": "npm run mobile:sync && cap open ios",
     "desktop:dev": "tauri dev",
     "desktop:build": "npm run build && tauri build",
+    "marketing:dev": "npm --prefix apps/marketing-site run dev",
+    "marketing:build": "npm --prefix apps/marketing-site run build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

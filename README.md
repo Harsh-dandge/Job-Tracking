@@ -36,7 +36,7 @@ The Vite client is wrapped with Tauri 2 for Windows, macOS, and Linux, and Capac
 
 ## Marketing site
 
-The Next.js landing and download site lives in `apps/marketing-site`. It reads the latest GitHub Release assets for desktop and Android downloads. The QR code resolves to that site's `/download` route. Deploy the site (for example, to Vercel) and set its public URL and optional iOS TestFlight link in the deployment environment.
+The Next.js landing and download site lives in `apps/marketing-site`. Run `npm ci --prefix apps/marketing-site` once to install its dependencies, then use `npm run marketing:dev` or `npm run marketing:build`. It reads published GitHub Release assets for desktop and Android downloads. The QR code resolves to that site's `/download` route. Deploy with `apps/marketing-site` as the Vercel root directory and set `NEXT_PUBLIC_IOS_TESTFLIGHT_URL` when a signed iOS beta is ready.
 
 ## Scripts
 
