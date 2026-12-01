@@ -6,6 +6,7 @@ import {
   Moon,
   Plus,
   Rocket,
+  Search,
   Sun,
   X,
 } from 'lucide-react'
@@ -22,6 +23,7 @@ interface SidebarProps {
 const NAV: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'applications', label: 'Applications', icon: Briefcase },
+  { id: 'discover', label: 'Discover jobs', icon: Search },
   { id: 'add', label: 'Add application', icon: Plus },
 ]
 
