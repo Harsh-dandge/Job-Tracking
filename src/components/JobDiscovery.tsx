@@ -2,7 +2,7 @@ import { FileText, Search, Upload } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { auth, db } from '../lib/firebase'
-import { apiUrl } from '../lib/api'
+import { apiUrl, readApiJson } from '../lib/api'
 import { openApplyLink } from '../lib/platform'
 import { Capacitor } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
@@ -83,7 +83,7 @@ export function JobDiscovery({ userId }: { userId: string }) {
         params.set('radiusKm', String(radius))
       }
       const response = await fetch(apiUrl(`/api/jobs?${params}`))
-      const data = await response.json() as FeedResponse | { error?: string }
+      const data = await readApiJson<FeedResponse | { error?: string }>(response)
       if (!response.ok) throw new Error('error' in data ? data.error : 'Could not load jobs.')
       setJobs((data as FeedResponse).jobs)
       setSources((data as FeedResponse).meta.sources)
@@ -132,7 +132,7 @@ export function JobDiscovery({ userId }: { userId: string }) {
       const token = await auth.currentUser?.getIdToken()
       if (!token) throw new Error('Sign in before uploading a resume.')
       const response = await fetch(apiUrl('/api/resume/parse'), { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: formData })
-      const body = await response.json() as { profile?: ParsedResume; error?: string }
+      const body = await readApiJson<{ profile?: ParsedResume; error?: string }>(response)
       if (!response.ok || !body.profile) throw new Error(body.error || 'Could not parse this resume.')
       setProfile(body.profile)
       setProfileReviewed(false)
