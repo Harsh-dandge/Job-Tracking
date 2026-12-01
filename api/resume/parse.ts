@@ -2,7 +2,6 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import mammoth from 'mammoth'
-import { PDFParse } from 'pdf-parse'
 import { z } from 'zod'
 
 const maxFileBytes = 4 * 1024 * 1024
@@ -36,6 +35,7 @@ function takeRateLimit(ip: string): { allowed: boolean; retryAfter: number } {
 async function extractText(file: File): Promise<string> {
   const bytes = Buffer.from(await file.arrayBuffer())
   if (file.type === 'application/pdf') {
+    const { PDFParse } = await import('pdf-parse')
     const pdf = new PDFParse({ data: bytes })
     try { return (await pdf.getText()).text }
     finally { await pdf.destroy() }
