@@ -65,5 +65,12 @@ service cloud.firestore {
                         && get(/databases/$(database)/documents/applications/$(applicationId)).data.userId == request.auth.uid;
       }
     }
+
+    // Resume-derived profile data is private to its authenticated owner.
+    match /users/{userId}/profiles/{profileId} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId
+        && profileId == 'resume';
+    }
   }
 }
