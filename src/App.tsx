@@ -15,6 +15,7 @@ import { ResetDataButton } from './components/ResetDataButton'
 import type { Application, ApplicationStatus, View } from './types'
 import { STATUS_OPTIONS } from './types'
 import { exportApplicationsToCSV } from './lib/csvUtils'
+import { JobDiscovery } from './components/JobDiscovery'
 
 function LoadingScreen() {
   return (
@@ -117,12 +118,14 @@ function AppShell() {
   const titles: Record<View, string> = {
     dashboard: 'Dashboard',
     applications: 'Applications',
+    discover: 'Discover jobs',
     add: editing ? 'Edit application' : 'Add application',
   }
 
   const subtitles: Record<View, string> = {
     dashboard: 'Overview of your job search momentum',
     applications: 'Search, filter and manage every application',
+    discover: 'Find current openings from job boards',
     add: editing
       ? `Update ${editing.company} · ${editing.jobTitle}`
       : 'Capture a new application to your pipeline',
@@ -160,6 +163,8 @@ function AppShell() {
         )}
 
         {view === 'dashboard' && <Dashboard onNavigate={navigate} />}
+
+        {view === 'discover' && <JobDiscovery userId={user.uid} />}
 
         {view === 'applications' && (
           <div className="space-y-4">

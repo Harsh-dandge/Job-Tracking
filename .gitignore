@@ -9,8 +9,24 @@ lerna-debug.log*
 
 node_modules
 dist
+server-dist
 dist-ssr
+.next/
+.vercel/
+*.tsbuildinfo
 *.local
+data/
+.env
+.env.*
+!.env.example
+android/.gradle/
+android/**/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+ios/DerivedData/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+src-tauri/target/
 
 # Editor directories and files
 .vscode/*
