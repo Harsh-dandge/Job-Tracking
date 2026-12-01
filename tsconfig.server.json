@@ -10,5 +10,5 @@
     "verbatimModuleSyntax": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server/**/*.ts", "services/**/*.ts"]
+  "include": ["server/**/*.ts", "services/**/*.ts", "api/**/*.ts"]
 }
