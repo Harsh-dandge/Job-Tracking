@@ -1,6 +1,4 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import mammoth from 'mammoth'
@@ -21,15 +19,6 @@ const resumeSchema = z.object({
 
 function json(data: unknown, status = 200, headers: HeadersInit = {}): Response {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
-}
-
-function getFirebaseAdminAuth() {
-  if (getApps().length === 0) {
-    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-    if (!serviceAccount) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is not configured.')
-    initializeApp({ credential: cert(JSON.parse(serviceAccount)) })
-  }
-  return getAuth()
 }
 
 function takeRateLimit(ip: string): { allowed: boolean; retryAfter: number } {
@@ -60,16 +49,20 @@ async function parseResume(request: Request): Promise<Response> {
     const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
     if (!token) return json({ error: 'Sign in to parse a resume.' }, 401)
 
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID
+  if (!projectId) return json({ error: 'Resume parsing is not configured. Your resume was not processed.' }, 503)
     try {
-      await getFirebaseAdminAuth().verifyIdToken(token)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : ''
-      if (message.includes('FIREBASE_SERVICE_ACCOUNT_JSON')) {
-        return json({ error: 'Resume parsing needs Firebase Admin credentials. Your resume was not processed.' }, 503)
-      }
-      console.error('Resume parsing authentication failed', error)
-      return json({ error: 'Your session could not be verified. Sign in again.' }, 401)
-    }
+    const { createRemoteJWKSet, jwtVerify } = await import('jose')
+    const firebaseKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
+    await jwtVerify(token, firebaseKeys, {
+      algorithms: ['RS256'],
+      audience: projectId,
+      issuer: `https://securetoken.google.com/${projectId}`,
+    })
+  } catch (error) {
+    console.error('Resume parsing authentication failed', error)
+    return json({ error: 'Your session could not be verified. Sign in again.' }, 401)
+  }
 
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
     const limit = takeRateLimit(ip)
