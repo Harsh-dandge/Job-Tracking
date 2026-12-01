@@ -27,6 +27,7 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/geolocation": "^8.2.6",
     "@capacitor/ios": "^8.6.3",
+    "@napi-rs/canvas": "^0.1.80",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "better-sqlite3": "^13.2.0",
