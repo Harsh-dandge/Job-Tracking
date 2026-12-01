@@ -5,7 +5,7 @@ Job Tracker combines a personal application pipeline with a job discovery feed. 
 ## Local development
 
 1. Install Node.js 22 or newer and run `npm ci`.
-2. Copy `.env.example` to `.env`. Add the Firebase web config values from Firebase Console. Add `ANTHROPIC_API_KEY` only if you want resume parsing. Adzuna is optional; Remote OK and Arbeitnow can provide jobs without it.
+2. Copy `.env.example` to `.env`. Add the Firebase web config values from Firebase Console. For resume parsing, configure `ANTHROPIC_API_KEY` and Firebase Admin credentials (`FIREBASE_SERVICE_ACCOUNT_JSON` or `GOOGLE_APPLICATION_CREDENTIALS`); the API verifies the signed-in user's Firebase token and limits each IP to five parses per hour. Adzuna is optional; Remote OK and Arbeitnow can provide jobs without it.
 3. Run `npm run dev:full`. Vite runs at `http://localhost:5173`; the API runs at `http://localhost:3001` and is proxied by Vite.
 
 The existing Firebase configuration uses `VITE_FIREBASE_*` variables. The server reads `ANTHROPIC_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY`; keep these server-only. `.env` is ignored by Git.
@@ -14,7 +14,7 @@ The existing Firebase configuration uses `VITE_FIREBASE_*` variables. The server
 
 - `GET /api/jobs?query=backend%20engineer&city=Berlin` returns normalized jobs from Remote OK and Arbeitnow, plus Adzuna when its credentials are set.
 - `GET /api/jobs?lat=52.52&lng=13.40&radiusKm=25` sorts and filters listings with coordinates. Remote listings remain visible. Sources without coordinates can still be filtered by manually entered city.
-- `POST /api/resume/parse` accepts a `resume` PDF or DOCX multipart upload. The API extracts text, sends it to Anthropic for structured parsing, returns the profile, and discards the extracted text. Configure an appropriate Anthropic key and model before enabling this route publicly.
+- `POST /api/resume/parse` accepts an authenticated `resume` PDF or DOCX multipart upload. The API extracts text, sends it to Anthropic for structured parsing, returns the profile, and discards the extracted text. Configure Firebase Admin credentials and an appropriate Anthropic key/model before enabling this route publicly.
 - Job feeds are refreshed every 15 minutes, cached in SQLite, and deduplicated by source and external listing ID. Set `JOB_DATABASE_PATH` to a persistent volume path in production.
 
 Use `npm run build` to type-check and build the web client and API. `npm run start:api` runs the compiled API. The included `Dockerfile` packages the API; deploy it with a persistent `/data` volume and set `CLIENT_ORIGIN`, API keys, and `ANTHROPIC_API_KEY` in the hosting environment.
