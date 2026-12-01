@@ -1,5 +1,7 @@
-import { Search } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { FileText, Search, Upload } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { db } from '../lib/firebase'
 
 interface JobListing {
   id: string
@@ -15,6 +17,20 @@ interface JobListing {
 }
 
 interface FeedResponse { jobs: JobListing[]; meta: { sources: string[]; lastRefreshedAt?: string; errors: string[] } }
+interface ParsedResume {
+  skills: string[]
+  yearsExperience: number
+  recentTitle: string
+  education: string[]
+  inferredRoles: string[]
+}
+
+function getMatch(job: JobListing, profile: ParsedResume | null) {
+  if (!profile?.skills.length) return { score: undefined, skills: [] as string[] }
+  const text = `${job.title} ${job.company} ${job.description} ${job.tags.join(' ')}`.toLowerCase()
+  const skills = profile.skills.filter((skill) => skill.trim().length > 1 && text.includes(skill.toLowerCase().trim()))
+  return { score: Math.round(skills.length / profile.skills.length * 100), skills }
+}
 
 export function JobDiscovery({ userId }: { userId: string }) {
   const [query, setQuery] = useState('')
@@ -22,6 +38,23 @@ export function JobDiscovery({ userId }: { userId: string }) {
   const [sources, setSources] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [profile, setProfile] = useState<ParsedResume | null>(null)
+  const [profileReviewed, setProfileReviewed] = useState(false)
+  const [resumeBusy, setResumeBusy] = useState(false)
+  const [resumeError, setResumeError] = useState('')
+
+  useEffect(() => {
+    let current = true
+    void getDoc(doc(db, 'users', userId, 'profiles', 'resume')).then((snapshot) => {
+      if (!current || !snapshot.exists()) return
+      const saved = snapshot.data()
+      setProfile(saved.profile as ParsedResume)
+      setProfileReviewed(saved.reviewed === true)
+    }).catch(() => {
+      if (current) setResumeError('Could not load your saved resume profile. Check the Firestore rules and try again.')
+    })
+    return () => { current = false }
+  }, [userId])
 
   const search = useCallback(async (term: string) => {
     setLoading(true)
@@ -40,10 +73,70 @@ export function JobDiscovery({ userId }: { userId: string }) {
   }, [])
 
   useEffect(() => { void search('') }, [search])
-  void userId
+
+  async function parseResume(file?: File) {
+    if (!file) return
+    setResumeBusy(true)
+    setResumeError('')
+    try {
+      const formData = new FormData()
+      formData.append('resume', file)
+      const response = await fetch('/api/resume/parse', { method: 'POST', body: formData })
+      const body = await response.json() as { profile?: ParsedResume; error?: string }
+      if (!response.ok || !body.profile) throw new Error(body.error || 'Could not parse this resume.')
+      setProfile(body.profile)
+      setProfileReviewed(false)
+    } catch (cause) {
+      setResumeError(cause instanceof Error ? cause.message : 'Could not parse this resume.')
+    } finally { setResumeBusy(false) }
+  }
+
+  function updateProfile<K extends keyof ParsedResume>(key: K, value: ParsedResume[K]) {
+    setProfile((current) => current ? { ...current, [key]: value } : current)
+    setProfileReviewed(false)
+  }
+
+  async function saveProfile() {
+    if (!profile) return
+    setResumeBusy(true)
+    setResumeError('')
+    try {
+      await setDoc(doc(db, 'users', userId, 'profiles', 'resume'), {
+        profile, reviewed: true, updatedAt: new Date().toISOString(),
+      })
+      setProfileReviewed(true)
+    } catch {
+      setResumeError('Could not save your profile. Check the Firestore rules and your connection.')
+    } finally { setResumeBusy(false) }
+  }
+
+  const rankedJobs = useMemo(() => {
+    const activeProfile = profileReviewed ? profile : null
+    return [...jobs].map((job) => ({ job, match: getMatch(job, activeProfile) })).sort((a, b) => (b.match.score ?? 0) - (a.match.score ?? 0))
+  }, [jobs, profile, profileReviewed])
 
   return (
     <section className="space-y-4">
+      <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3"><FileText className="mt-0.5 text-blue-600" size={19}/><div><h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Resume match</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-zinc-500 dark:text-zinc-400">Upload a PDF or DOCX to extract skills and experience. The resume is sent to the configured Anthropic API for parsing, then discarded; only your reviewed profile is saved to your account.</p></div></div>
+          <label className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            <Upload size={15}/>{resumeBusy ? 'Processing…' : profile ? 'Replace resume' : 'Upload resume'}
+            <input type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" disabled={resumeBusy} onChange={(event) => { void parseResume(event.target.files?.[0]); event.currentTarget.value = '' }}/>
+          </label>
+        </div>
+        {profile && <div className="mt-4 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
+          <div className="mb-3 flex items-center justify-between gap-2"><div><p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Review your profile</p><p className="text-xs text-zinc-500">Edit anything that was extracted incorrectly, then save to use it for matching.</p></div>{profileReviewed && <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Reviewed and active</span>}</div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs text-zinc-500">Most recent title<input value={profile.recentTitle} onChange={(event) => updateProfile('recentTitle', event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"/></label>
+            <label className="text-xs text-zinc-500">Years of experience<input type="number" min="0" max="80" value={profile.yearsExperience} onChange={(event) => updateProfile('yearsExperience', Number(event.target.value))} className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"/></label>
+            {(['skills', 'education', 'inferredRoles'] as const).map((field) => <label key={field} className="text-xs capitalize text-zinc-500">{field === 'inferredRoles' ? 'Target roles' : field}<textarea rows={2} value={profile[field].join(', ')} onChange={(event) => updateProfile(field, event.target.value.split(',').map((value) => value.trim()).filter(Boolean))} className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100" placeholder="Separate entries with commas"/></label>)}
+          </div>
+          <button type="button" disabled={resumeBusy} onClick={() => void saveProfile()} className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{profileReviewed ? 'Save profile changes' : 'Save and activate matching'}</button>
+        </div>}
+        {resumeError && <p role="alert" className="mt-3 text-sm text-amber-700 dark:text-amber-300">{resumeError}</p>}
+      </div>
+
       <form onSubmit={(event) => { event.preventDefault(); void search(query) }} className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row">
         <label className="relative min-w-0 flex-1">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
@@ -57,15 +150,16 @@ export function JobDiscovery({ userId }: { userId: string }) {
       {loading && jobs.length === 0 && <p className="py-10 text-center text-sm text-zinc-500">Loading job listings…</p>}
       {!loading && !error && jobs.length === 0 && <div className="rounded-xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700">No listings match this search yet. Try a broader title or skill.</div>}
       <div className="grid gap-3 lg:grid-cols-2">
-        {jobs.map((job) => (
+        {rankedJobs.map(({ job, match }) => (
           <article key={job.id} className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0"><h2 className="font-semibold text-zinc-900 dark:text-zinc-100">{job.title}</h2><p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{job.company}</p></div>
-              <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{job.source}</span>
+              <div className="flex shrink-0 flex-col items-end gap-1"><span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{job.source}</span>{match.score !== undefined && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{match.score}% match</span>}</div>
             </div>
             <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{job.location.remote ? 'Remote' : [job.location.city, job.location.country].filter(Boolean).join(', ') || 'Location not listed'}</p>
             {job.salaryRange && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{job.salaryRange.currency} {job.salaryRange.min?.toLocaleString() ?? '—'} – {job.salaryRange.max?.toLocaleString() ?? '—'}</p>}
             <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{job.description}</p>
+            {match.skills.length > 0 && <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">Matches your skills: {match.skills.slice(0, 5).join(', ')}</p>}
             <p className="mt-3 text-xs text-zinc-400">Posted {new Date(job.postedAt).toLocaleDateString()}</p>
             <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">View original listing ↗</a>
           </article>
