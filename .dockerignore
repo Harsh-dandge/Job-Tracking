@@ -1,0 +1,10 @@
+node_modules
+dist
+server-dist
+android
+ios
+src-tauri/target
+.git
+.claude
+.env
+data
