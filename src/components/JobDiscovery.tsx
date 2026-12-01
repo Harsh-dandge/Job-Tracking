@@ -24,6 +24,7 @@ interface ParsedResume {
   education: string[]
   inferredRoles: string[]
 }
+interface SearchPoint { lat: number; lng: number }
 
 function getMatch(job: JobListing, profile: ParsedResume | null) {
   if (!profile?.skills.length) return { score: undefined, skills: [] as string[] }
@@ -47,6 +48,10 @@ export function JobDiscovery({ userId }: { userId: string }) {
   const [profileReviewed, setProfileReviewed] = useState(false)
   const [resumeBusy, setResumeBusy] = useState(false)
   const [resumeError, setResumeError] = useState('')
+  const [city, setCity] = useState('')
+  const [preciseLocation, setPreciseLocation] = useState<SearchPoint | null>(null)
+  const [locationError, setLocationError] = useState('')
+  const [radiusKm, setRadiusKm] = useState(25)
 
   useEffect(() => {
     let current = true
@@ -61,12 +66,18 @@ export function JobDiscovery({ userId }: { userId: string }) {
     return () => { current = false }
   }, [userId])
 
-  const search = useCallback(async (term: string) => {
+  const search = useCallback(async (term: string, searchCity = '', point: SearchPoint | null = null, radius = 25) => {
     setLoading(true)
     setError('')
     try {
       const params = new URLSearchParams()
       if (term.trim()) params.set('query', term.trim())
+      if (searchCity.trim()) params.set('city', searchCity.trim())
+      if (point) {
+        params.set('lat', String(point.lat))
+        params.set('lng', String(point.lng))
+        params.set('radiusKm', String(radius))
+      }
       const response = await fetch(`/api/jobs?${params}`)
       const data = await response.json() as FeedResponse | { error?: string }
       if (!response.ok) throw new Error('error' in data ? data.error : 'Could not load jobs.')
@@ -77,7 +88,28 @@ export function JobDiscovery({ userId }: { userId: string }) {
     } finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { void search('') }, [search])
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void search('', city, preciseLocation, radiusKm) }, 300)
+    return () => window.clearTimeout(timer)
+  }, [search, city, preciseLocation, radiusKm])
+
+  function requestPreciseLocation() {
+    setLocationError('')
+    if (!navigator.geolocation) {
+      setLocationError('Precise location is not available in this browser. You can still search by city.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition((position) => {
+      const point = { lat: position.coords.latitude, lng: position.coords.longitude }
+      setPreciseLocation(point)
+      void search(query, city, point, radiusKm)
+    }, (cause) => {
+      setPreciseLocation(null)
+      setLocationError(cause.code === cause.PERMISSION_DENIED
+        ? 'Location access was declined. Search by city to keep using job discovery.'
+        : 'Could not get your location. Search by city or try again.')
+    }, { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 })
+  }
 
   async function parseResume(file?: File) {
     if (!file) return
@@ -142,15 +174,25 @@ export function JobDiscovery({ userId }: { userId: string }) {
         {resumeError && <p role="alert" className="mt-3 text-sm text-amber-700 dark:text-amber-300">{resumeError}</p>}
       </div>
 
-      <form onSubmit={(event) => { event.preventDefault(); void search(query) }} className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row">
-        <label className="relative min-w-0 flex-1">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Job title, company, or skill" className="w-full rounded-lg border border-zinc-200 bg-white py-2.5 pl-9 pr-3 text-sm dark:border-zinc-700 dark:bg-zinc-800" />
-        </label>
-        <button disabled={loading} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">{loading ? 'Searching…' : 'Search jobs'}</button>
+      <form onSubmit={(event) => { event.preventDefault(); void search(query, city, preciseLocation, radiusKm) }} className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="relative min-w-0 flex-1">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Job title, company, or skill" className="w-full rounded-lg border border-zinc-200 bg-white py-2.5 pl-9 pr-3 text-sm dark:border-zinc-700 dark:bg-zinc-800" />
+          </label>
+          <label className="sm:w-56"><span className="sr-only">City or region</span><input value={city} onChange={(event) => setCity(event.target.value)} placeholder="City or region" className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-700 dark:bg-zinc-800" /></label>
+          <button disabled={loading} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">{loading ? 'Searching…' : 'Search jobs'}</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+          <button type="button" aria-pressed={Boolean(preciseLocation)} onClick={() => preciseLocation ? (setPreciseLocation(null), void search(query, city)) : requestPreciseLocation()} className={`rounded-lg border px-3 py-2 text-xs font-medium ${preciseLocation ? 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200' : 'border-zinc-200 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300'}`}>{preciseLocation ? 'Precise location on · Turn off' : 'Use my precise location'}</button>
+          {preciseLocation && <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">Within <select value={radiusKm} onChange={(event) => { const radius = Number(event.target.value); setRadiusKm(radius); void search(query, city, preciseLocation, radius) }} className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-800"><option value={10}>10 km</option><option value={25}>25 km</option><option value={50}>50 km</option><option value={100}>100 km</option></select></label>}
+          <p className="basis-full text-xs leading-5 text-zinc-500 dark:text-zinc-400">Precise location is optional. It is sent only with a job search to sort or filter nearby listings; it is not saved as location history. You can also search by city without granting location access.</p>
+          {locationError && <p role="status" className="basis-full text-xs text-amber-700 dark:text-amber-300">{locationError}</p>}
+        </div>
       </form>
 
       <p className="text-xs text-zinc-500 dark:text-zinc-400">Listings from {sources.length ? sources.join(', ') : 'connected job sources'}. Applications open on the source’s own site.</p>
+      {preciseLocation && <p className="text-xs text-zinc-500 dark:text-zinc-400">Distance filtering applies to listings that include coordinates; remote jobs remain visible.</p>}
       {error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">{error}</div>}
       {loading && jobs.length === 0 && <p className="py-10 text-center text-sm text-zinc-500">Loading job listings…</p>}
       {!loading && !error && jobs.length === 0 && <div className="rounded-xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700">No listings match this search yet. Try a broader title or skill.</div>}
