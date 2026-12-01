@@ -2,6 +2,10 @@ import { FileText, Search, Upload } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
+import { apiUrl } from '../lib/api'
+import { openApplyLink } from '../lib/platform'
+import { Capacitor } from '@capacitor/core'
+import { Geolocation } from '@capacitor/geolocation'
 
 interface JobListing {
   id: string
@@ -78,7 +82,7 @@ export function JobDiscovery({ userId }: { userId: string }) {
         params.set('lng', String(point.lng))
         params.set('radiusKm', String(radius))
       }
-      const response = await fetch(`/api/jobs?${params}`)
+      const response = await fetch(apiUrl(`/api/jobs?${params}`))
       const data = await response.json() as FeedResponse | { error?: string }
       if (!response.ok) throw new Error('error' in data ? data.error : 'Could not load jobs.')
       setJobs((data as FeedResponse).jobs)
@@ -95,20 +99,27 @@ export function JobDiscovery({ userId }: { userId: string }) {
 
   function requestPreciseLocation() {
     setLocationError('')
-    if (!navigator.geolocation) {
+    if (!Capacitor.isNativePlatform() && !navigator.geolocation) {
       setLocationError('Precise location is not available in this browser. You can still search by city.')
       return
     }
-    navigator.geolocation.getCurrentPosition((position) => {
+    const onPosition = (position: { coords: { latitude: number; longitude: number } }) => {
       const point = { lat: position.coords.latitude, lng: position.coords.longitude }
       setPreciseLocation(point)
       void search(query, city, point, radiusKm)
-    }, (cause) => {
+    }
+    const onError = (cause: unknown) => {
       setPreciseLocation(null)
-      setLocationError(cause.code === cause.PERMISSION_DENIED
+      const permissionDenied = typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === 1
+      setLocationError(permissionDenied
         ? 'Location access was declined. Search by city to keep using job discovery.'
         : 'Could not get your location. Search by city or try again.')
-    }, { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 })
+    }
+    if (Capacitor.isNativePlatform()) {
+      void Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }).then(onPosition).catch(onError)
+    } else {
+      navigator.geolocation.getCurrentPosition(onPosition, onError, { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 })
+    }
   }
 
   async function parseResume(file?: File) {
@@ -118,7 +129,7 @@ export function JobDiscovery({ userId }: { userId: string }) {
     try {
       const formData = new FormData()
       formData.append('resume', file)
-      const response = await fetch('/api/resume/parse', { method: 'POST', body: formData })
+      const response = await fetch(apiUrl('/api/resume/parse'), { method: 'POST', body: formData })
       const body = await response.json() as { profile?: ParsedResume; error?: string }
       if (!response.ok || !body.profile) throw new Error(body.error || 'Could not parse this resume.')
       setProfile(body.profile)
@@ -208,7 +219,7 @@ export function JobDiscovery({ userId }: { userId: string }) {
             {match.skills.length > 0 && <div className="mt-3 rounded-lg bg-emerald-50/80 px-3 py-2 dark:bg-emerald-900/20"><p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Why it matches</p><p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Your profile includes {match.skills.slice(0, 5).join(', ')}{match.skills.length > 5 ? ` and ${match.skills.length - 5} more skills` : ''}.</p></div>}
             <div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Role highlights</p><ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm leading-5 text-zinc-600 dark:text-zinc-400">{summarizeDescription(job.description).map((bullet, index) => <li key={`${index}-${bullet}`}>{bullet}</li>)}</ul></div>
             <p className="mt-3 text-xs text-zinc-400">Posted {new Date(job.postedAt).toLocaleDateString()}</p>
-            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Apply on {job.company} ↗</a>
+            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openApplyLink(job.applyUrl) }} className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Apply on {job.company} ↗</a>
           </article>
         ))}
       </div>
