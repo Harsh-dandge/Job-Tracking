@@ -16,6 +16,7 @@ import type { Application, ApplicationStatus, View } from './types'
 import { STATUS_OPTIONS } from './types'
 import { exportApplicationsToCSV } from './lib/csvUtils'
 import { JobDiscovery } from './components/JobDiscovery'
+import { JobBuddy } from './components/JobBuddy'
 
 function LoadingScreen() {
   return (
@@ -318,6 +319,7 @@ function AppShell() {
           }
         />
       )}
+      <JobBuddy onDiscover={() => navigate('discover')} />
     </div>
   )
 }
