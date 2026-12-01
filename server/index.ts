@@ -17,7 +17,10 @@ import type { ParsedResume } from '../services/jobFeed/types.js'
 const app = express()
 const port = Number(process.env.PORT ?? 3001)
 app.use(helmet())
-app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') ?? ['http://localhost:5173'] }))
+app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') ?? [
+  'http://localhost:5173', 'capacitor://localhost', 'https://localhost',
+  'http://tauri.localhost', 'tauri://localhost',
+] }))
 app.use(express.json({ limit: '1mb' }))
 app.use('/api/', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false }))
 

@@ -8,7 +8,7 @@ Job Tracker combines a personal application pipeline with a job discovery feed. 
 2. Copy `.env.example` to `.env`. Add the Firebase web config values from Firebase Console. For resume parsing, configure `ANTHROPIC_API_KEY` and Firebase Admin credentials (`FIREBASE_SERVICE_ACCOUNT_JSON` or `GOOGLE_APPLICATION_CREDENTIALS`); the API verifies the signed-in user's Firebase token and limits each IP to five parses per hour. Adzuna is optional; Remote OK and Arbeitnow can provide jobs without it.
 3. Run `npm run dev:full`. Vite runs at `http://localhost:5173`; the API runs at `http://localhost:3001` and is proxied by Vite.
 
-The existing Firebase configuration uses `VITE_FIREBASE_*` variables. The server reads `ANTHROPIC_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY`; keep these server-only. `.env` is ignored by Git.
+The existing Firebase configuration uses `VITE_FIREBASE_*` variables. The server reads `ANTHROPIC_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY`; keep these server-only. Set `CLIENT_ORIGIN` to comma-separated browser origins, including `http://tauri.localhost` and `tauri://localhost` for packaged desktop clients. `.env` is ignored by Git.
 
 ## Job discovery API
 

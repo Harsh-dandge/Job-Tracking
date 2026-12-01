@@ -8,6 +8,8 @@ import { haversineKm, matchesQuery } from './utils.js'
 const adapters: JobFeedAdapter[] = [remoteOkAdapter, arbeitnowAdapter, adzunaAdapter]
 const cacheTtlMs = Number(process.env.JOB_FEED_CACHE_TTL_MS ?? 15 * 60 * 1000)
 const lastRequest = new Map<string, number>()
+const adzunaQueryRefreshAt = new Map<string, number>()
+const pendingAdzunaQueries = new Map<string, Promise<void>>()
 let refreshPromise: Promise<{ sources: string[]; errors: string[] }> | undefined
 
 async function fetchWithBackoff(adapter: JobFeedAdapter, query: { query: string; city?: string }): Promise<JobListing[]> {
@@ -32,7 +34,8 @@ export async function refreshJobs(query = '', city?: string) {
   refreshPromise = (async () => {
     const refreshed: string[] = []
     const errors: string[] = []
-    const results = await Promise.all(adapters.map(async (adapter) => {
+    const activeAdapters = adapters.filter((adapter) => adapter !== adzunaAdapter)
+    const results = await Promise.all(activeAdapters.map(async (adapter) => {
       try {
         const jobs = await fetchWithBackoff(adapter, { query, city })
         upsertJobs(jobs)
@@ -45,6 +48,21 @@ export async function refreshJobs(query = '', city?: string) {
     return { sources: refreshed, errors }
   })().finally(() => { refreshPromise = undefined })
   return refreshPromise
+}
+
+async function refreshAdzunaQuery(query: string, city?: string): Promise<void> {
+  const normalizedQuery = query.trim()
+  if (!normalizedQuery || !process.env.ADZUNA_APP_ID || !process.env.ADZUNA_APP_KEY) return
+  const key = `${normalizedQuery.toLowerCase()}|${city?.trim().toLowerCase() ?? ''}`
+  if (Date.now() - (adzunaQueryRefreshAt.get(key) ?? 0) < cacheTtlMs) return
+  const existing = pendingAdzunaQueries.get(key)
+  if (existing) return existing
+
+  const request = fetchWithBackoff(adzunaAdapter, { query: normalizedQuery, city })
+    .then((jobs) => { upsertJobs(jobs); adzunaQueryRefreshAt.set(key, Date.now()) })
+    .finally(() => { pendingAdzunaQueries.delete(key) })
+  pendingAdzunaQueries.set(key, request)
+  return request
 }
 
 export interface JobSearch {
@@ -60,7 +78,13 @@ export async function searchJobs(search: JobSearch) {
   const last = latestRefresh()
   const stale = !last || Date.now() - new Date(last).getTime() > cacheTtlMs
   let refresh: { sources: string[]; errors: string[] } | undefined
-  if (stale) refresh = await refreshJobs('', undefined)
+  if (stale) refresh = await refreshJobs(search.query, search.city)
+  if (search.query.trim() && process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY) {
+    try { await refreshAdzunaQuery(search.query, search.city) }
+    catch (error) {
+      refresh = { sources: refresh?.sources ?? [], errors: [...(refresh?.errors ?? []), `Adzuna: ${error instanceof Error ? error.message : 'request failed'}`] }
+    }
+  }
 
   const raw = getJobs().filter((job) => matchesQuery(job, search.query, search.city))
   const located: (JobListing & { distanceKm?: number })[] = raw.map((job): JobListing & { distanceKm?: number } => {
