@@ -32,6 +32,11 @@ function getMatch(job: JobListing, profile: ParsedResume | null) {
   return { score: Math.round(skills.length / profile.skills.length * 100), skills }
 }
 
+function summarizeDescription(description: string): string[] {
+  return description.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length >= 45).slice(0, 3).map((sentence) => sentence.length > 190 ? `${sentence.slice(0, 187).trimEnd()}…` : sentence)
+}
+
 export function JobDiscovery({ userId }: { userId: string }) {
   const [query, setQuery] = useState('')
   const [jobs, setJobs] = useState<JobListing[]>([])
@@ -158,10 +163,10 @@ export function JobDiscovery({ userId }: { userId: string }) {
             </div>
             <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{job.location.remote ? 'Remote' : [job.location.city, job.location.country].filter(Boolean).join(', ') || 'Location not listed'}</p>
             {job.salaryRange && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{job.salaryRange.currency} {job.salaryRange.min?.toLocaleString() ?? '—'} – {job.salaryRange.max?.toLocaleString() ?? '—'}</p>}
-            <p className="mt-3 line-clamp-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{job.description}</p>
-            {match.skills.length > 0 && <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">Matches your skills: {match.skills.slice(0, 5).join(', ')}</p>}
+            {match.skills.length > 0 && <div className="mt-3 rounded-lg bg-emerald-50/80 px-3 py-2 dark:bg-emerald-900/20"><p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Why it matches</p><p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Your profile includes {match.skills.slice(0, 5).join(', ')}{match.skills.length > 5 ? ` and ${match.skills.length - 5} more skills` : ''}.</p></div>}
+            <div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Role highlights</p><ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm leading-5 text-zinc-600 dark:text-zinc-400">{summarizeDescription(job.description).map((bullet, index) => <li key={`${index}-${bullet}`}>{bullet}</li>)}</ul></div>
             <p className="mt-3 text-xs text-zinc-400">Posted {new Date(job.postedAt).toLocaleDateString()}</p>
-            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">View original listing ↗</a>
+            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Apply on {job.company} ↗</a>
           </article>
         ))}
       </div>
