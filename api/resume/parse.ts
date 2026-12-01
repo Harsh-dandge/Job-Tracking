@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { Readable } from 'node:stream'
 import mammoth from 'mammoth'
 import { PDFParse } from 'pdf-parse'
 import { z } from 'zod'
@@ -52,8 +54,7 @@ async function extractText(file: File): Promise<string> {
   return (await mammoth.extractRawText({ buffer: bytes })).value
 }
 
-export default {
-  async fetch(request: Request): Promise<Response> {
+async function parseResume(request: Request): Promise<Response> {
     if (request.method !== 'POST') return json({ error: 'Use POST to parse a resume.' }, 405, { Allow: 'POST' })
 
     const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
@@ -110,5 +111,26 @@ export default {
       console.error('Resume parsing request failed', error)
       return json({ error: 'The resume could not be parsed. Check the file and try again.' }, 500)
     }
-  },
+}
+
+export const config = { api: { bodyParser: false } }
+
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(req.headers)) {
+    if (Array.isArray(value)) value.forEach((item) => headers.append(name, item))
+    else if (value !== undefined) headers.set(name, value)
+  }
+
+  const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
+  const request = new Request(new URL(req.url || '/', `https://${req.headers.host || 'localhost'}`), {
+    method: req.method,
+    headers,
+    ...(hasBody ? { body: Readable.toWeb(req) as ReadableStream, duplex: 'half' } : {}),
+  } as RequestInit)
+  const response = await parseResume(request)
+
+  res.statusCode = response.status
+  response.headers.forEach((value, name) => res.setHeader(name, value))
+  res.end(Buffer.from(await response.arrayBuffer()))
 }
