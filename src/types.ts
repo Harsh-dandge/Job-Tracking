@@ -54,7 +54,7 @@ export interface NextActionEntry {
   completedDate?: string
 }
 
-export type View = 'dashboard' | 'applications' | 'add'
+export type View = 'dashboard' | 'applications' | 'discover' | 'add'
 
 export const STATUS_OPTIONS: { value: ApplicationStatus; label: string }[] = [
   { value: 'applied', label: 'Applied' },
